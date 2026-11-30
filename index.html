@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RnMANDlNRl80wU2EhQKhppXnF9QUWF2fffA/SqIpS3U=' 'sha256-wzPdhiyX1IlGiSPEu+EuVYqs5skFUndoHFXLnLfd/JQ=' 'sha256-EHOfmIInTOtGFawXTnJYxYYNqxfU+dHVJtOElBFAQPU='; style-src 'self' https://fonts.googleapis.com 'sha256-mp9/vs31fuRAsRm30gt6ncKcFdQRoUV58dW9HH8ref8='; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cqdzfsucpivsgznfpjxl.supabase.co https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RnMANDlNRl80wU2EhQKhppXnF9QUWF2fffA/SqIpS3U=' 'sha256-wzPdhiyX1IlGiSPEu+EuVYqs5skFUndoHFXLnLfd/JQ=' 'sha256-C0u+b5BbHNpKzpq+IJfAExU/mAfV/jABNTEtiC2mrdc='; style-src 'self' https://fonts.googleapis.com 'sha256-TIlyixd/voQNOtVxH35hHzeS7k62BnV+KNEzZcUMuy0='; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cqdzfsucpivsgznfpjxl.supabase.co https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151d2e" media="(prefers-color-scheme: dark)">
@@ -288,6 +288,7 @@ dialog.full { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh
 .ysec { margin: 18px 0 0; font-size: .9375rem; color: var(--mute); }
 .ycard.st-Active { --lc: var(--ok); }
 .ycard.st-Visiting { --lc: var(--warn); }
+.ycard.st-Visited { --lc: var(--brand); }
 .ycard.st-Passive { --lc: var(--mute); }
 .ycard .ctop { align-items: center; height: 4rem; }
 .ycard .cmain { padding: 0 0 0 12px; overflow: hidden; }
@@ -299,6 +300,7 @@ dialog.full { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh
 .ybadge { padding: 0 8px; font-size: .75rem; font-weight: 700; line-height: 1.5; color: #fff; border-radius: 999px; }
 .ybadge.Active { background: var(--ok); }
 .ybadge.Visiting { background: var(--warn); }
+.ybadge.Visited { background: var(--brand); }
 .ybadge.Passive { background: var(--mute); }
 .ykhet { padding: 0 8px; font-size: .75rem; line-height: 1.5; color: var(--brand); border: 1px solid var(--brand); border-radius: 999px; }
 .yact { display: flex; flex: none; align-items: center; gap: 2px; padding-right: 6px; }
@@ -1501,6 +1503,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     <div class="chips ystat" id="y-stat" role="group" aria-label="สถานะ">
       <button type="button" data-status="Active" aria-pressed="true">Active</button>
       <button type="button" data-status="Visiting" aria-pressed="false">Visiting</button>
+      <button type="button" data-status="Visited" aria-pressed="false">Visited</button>
       <button type="button" data-status="Passive" aria-pressed="false">Passive</button>
       <button type="button" data-status="all" aria-pressed="false">ทั้งหมด</button>
     </div>
@@ -4656,7 +4659,20 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     share.innerHTML = icoHtml("share") + " แชร์";
     share.type = "button";
     share.onclick = () => openShare(r);
-    side.append(pill, share);
+    const seen = el("button", "pill " + (r.visited_at ? "ok" : "mute"), r.visited_at ? "เยี่ยมแล้ว" : "ยังไม่เยี่ยม");
+    seen.type = "button";
+    seen.setAttribute("aria-label", r.visited_at ? "เยี่ยมแล้ว กดเพื่อยกเลิก" : "ยังไม่เยี่ยม กดเพื่อบันทึกว่าเยี่ยมแล้ว");
+    seen.onclick = async () => {
+      seen.disabled = true;
+      try {
+        const [row] = await memReq("PATCH", "/rest/v1/visits?id=eq." + encodeURIComponent(r.id), { visited_at: r.visited_at ? null : new Date().toISOString() }, { Prefer: "return=representation" });
+        if (row) vRows = vRows.map(x => (x.id === r.id ? row : x));
+      } catch (e) {
+        if (e.status !== 401) toast("บันทึกการเยี่ยมไม่สำเร็จ");
+      }
+      renderVisits();
+    };
+    side.append(pill, seen, share);
     top.append(head, side);
     makeSwipe(li, top, [{ label: "แก้ไข", cls: "sw-edit", fn: () => openVisit(r) }, { label: "ลบ", cls: "sw-del", fn: () => deleteVisit(r) }]);
     return li;
@@ -4947,7 +4963,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
   }
   const Y_FAV = "ymd_favorites", Y_CACHE = "ymd_places_cache", Y_VIS = "ymd_visible_cols", Y_NOTES = "ymd_custom_places", Y_SEED = "ymd_custom_seeded_v1", Y_SEEDN = "ymd_custom_seeded_names";
   const TOKAN_URL = "https://tanawat40889.github.io/bkk11-tokan/";
-  const Y_STATUSES = ["Active", "Visiting", "Passive"];
+  const Y_STATUSES = ["Active", "Visiting", "Visited", "Passive"];
   const Y_BUILTIN = [{ key: "status", label: "สถานะ" }, { key: "district", label: "เขต" }, { key: "note", label: "โน้ต" }, { key: "phone", label: "เบอร์โทร" }];
   const Y_PHONE = /^[0-9+() -]{1,20}$/;
   const Y_DEFAULT_PLACES = [
