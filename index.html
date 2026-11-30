@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RnMANDlNRl80wU2EhQKhppXnF9QUWF2fffA/SqIpS3U=' 'sha256-wzPdhiyX1IlGiSPEu+EuVYqs5skFUndoHFXLnLfd/JQ=' 'sha256-C0u+b5BbHNpKzpq+IJfAExU/mAfV/jABNTEtiC2mrdc='; style-src 'self' https://fonts.googleapis.com 'sha256-TIlyixd/voQNOtVxH35hHzeS7k62BnV+KNEzZcUMuy0='; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cqdzfsucpivsgznfpjxl.supabase.co https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RnMANDlNRl80wU2EhQKhppXnF9QUWF2fffA/SqIpS3U=' 'sha256-wzPdhiyX1IlGiSPEu+EuVYqs5skFUndoHFXLnLfd/JQ=' 'sha256-eC8L1J8wnhIVp33PbsWnImL1JvOVyILxqRYxqgqVRxA='; style-src 'self' https://fonts.googleapis.com 'sha256-TIlyixd/voQNOtVxH35hHzeS7k62BnV+KNEzZcUMuy0='; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cqdzfsucpivsgznfpjxl.supabase.co https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151d2e" media="(prefers-color-scheme: dark)">
@@ -1437,6 +1437,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     <div class="vseg" id="vf-status-seg" role="radiogroup" aria-label="สถานะ">
       <button type="button" class="btn sm ghost" role="radio" aria-checked="false" data-status="coordinating">กำลังประสานงานน้อง</button>
       <button type="button" class="btn sm ghost" role="radio" aria-checked="false" data-status="coordinated">ประสานงานน้องแล้ว</button>
+      <button type="button" class="btn sm ghost" role="radio" aria-checked="false" data-status="visited">เยี่ยมแล้ว</button>
     </div>
     <p class="warnline" id="vf-err"></p>
     <div class="btns">
@@ -4555,7 +4556,9 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
   };
   $("s-today").onclick = () => { const t = today(); sMonth = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), 1)); sSel = isoDay(t); renderSchedule(true); };
 
-  const VISIT_STATUS = { coordinating: "กำลังประสานงานน้อง", coordinated: "ประสานงานน้องแล้ว" };
+  const VISIT_STATUS = { coordinating: "กำลังประสานงานน้อง", coordinated: "ประสานงานน้องแล้ว", visited: "เยี่ยมแล้ว" };
+  const VISIT_NEXT = { coordinating: "coordinated", coordinated: "visited", visited: "coordinating" };
+  const VISIT_PILL = { coordinating: "warn", coordinated: "mute", visited: "ok" };
   const pad2 = n => String(n).padStart(2, "0");
   let vMonth = (() => { const t = today(); return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), 1)); })();
   let vRows = [], vSelDay = "", vSeq = 0, vEdit = null, vStatus = "coordinating", vMissing = [];
@@ -4639,14 +4642,14 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     main.append(el("div", "meta", when + " · ภาค" + r.phak));
     if (r.created_by) main.append(el("div", "meta", "บันทึกโดย " + r.created_by));
     head.append(main);
-    const done1 = r.status === "coordinated";
-    const pill = el("button", "pill " + (done1 ? "ok" : "warn"), VISIT_STATUS[r.status] || r.status);
+    const next = VISIT_NEXT[r.status] || "coordinating";
+    const pill = el("button", "pill " + (VISIT_PILL[r.status] || "warn"), VISIT_STATUS[r.status] || r.status);
     pill.type = "button";
-    pill.setAttribute("aria-label", "สถานะ " + (VISIT_STATUS[r.status] || r.status) + " กดเพื่อเปลี่ยน");
+    pill.setAttribute("aria-label", "สถานะ " + (VISIT_STATUS[r.status] || r.status) + " กดเพื่อเปลี่ยนเป็น " + VISIT_STATUS[next]);
     pill.onclick = async () => {
       pill.disabled = true;
       try {
-        const [row] = await memReq("PATCH", "/rest/v1/visits?id=eq." + encodeURIComponent(r.id), { status: done1 ? "coordinating" : "coordinated" }, { Prefer: "return=representation" });
+        const [row] = await memReq("PATCH", "/rest/v1/visits?id=eq." + encodeURIComponent(r.id), { status: next, visited_at: next === "visited" ? new Date().toISOString() : null }, { Prefer: "return=representation" });
         if (row) vRows = vRows.map(x => (x.id === r.id ? row : x));
       } catch (e) {
         if (e.status !== 401) toast("เปลี่ยนสถานะไม่สำเร็จ");
@@ -4659,20 +4662,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     share.innerHTML = icoHtml("share") + " แชร์";
     share.type = "button";
     share.onclick = () => openShare(r);
-    const seen = el("button", "pill " + (r.visited_at ? "ok" : "mute"), r.visited_at ? "เยี่ยมแล้ว" : "ยังไม่เยี่ยม");
-    seen.type = "button";
-    seen.setAttribute("aria-label", r.visited_at ? "เยี่ยมแล้ว กดเพื่อยกเลิก" : "ยังไม่เยี่ยม กดเพื่อบันทึกว่าเยี่ยมแล้ว");
-    seen.onclick = async () => {
-      seen.disabled = true;
-      try {
-        const [row] = await memReq("PATCH", "/rest/v1/visits?id=eq." + encodeURIComponent(r.id), { visited_at: r.visited_at ? null : new Date().toISOString() }, { Prefer: "return=representation" });
-        if (row) vRows = vRows.map(x => (x.id === r.id ? row : x));
-      } catch (e) {
-        if (e.status !== 401) toast("บันทึกการเยี่ยมไม่สำเร็จ");
-      }
-      renderVisits();
-    };
-    side.append(pill, seen, share);
+    side.append(pill, share);
     top.append(head, side);
     makeSwipe(li, top, [{ label: "แก้ไข", cls: "sw-edit", fn: () => openVisit(r) }, { label: "ลบ", cls: "sw-del", fn: () => deleteVisit(r) }]);
     return li;
@@ -4924,7 +4914,8 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       phak: $("vf-phak").value,
       visit_date: date,
       visit_time: $("vf-time").value || null,
-      status: vStatus
+      status: vStatus,
+      visited_at: vStatus === "visited" ? (vEdit && vEdit.status === "visited" && vEdit.visited_at ? vEdit.visited_at : new Date().toISOString()) : null
     };
     $("vf-save").disabled = true;
     $("vf-err").textContent = "กำลังบันทึก…";
