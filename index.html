@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RnMANDlNRl80wU2EhQKhppXnF9QUWF2fffA/SqIpS3U=' 'sha256-wzPdhiyX1IlGiSPEu+EuVYqs5skFUndoHFXLnLfd/JQ=' 'sha256-eC8L1J8wnhIVp33PbsWnImL1JvOVyILxqRYxqgqVRxA='; style-src 'self' https://fonts.googleapis.com 'sha256-TIlyixd/voQNOtVxH35hHzeS7k62BnV+KNEzZcUMuy0='; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cqdzfsucpivsgznfpjxl.supabase.co https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RnMANDlNRl80wU2EhQKhppXnF9QUWF2fffA/SqIpS3U=' 'sha256-wzPdhiyX1IlGiSPEu+EuVYqs5skFUndoHFXLnLfd/JQ=' 'sha256-wV2l5MdtmNQ4vCGLhuoiU5+HyklMFDhzO4wd1Jd4bb0='; style-src 'self' https://fonts.googleapis.com 'sha256-TIlyixd/voQNOtVxH35hHzeS7k62BnV+KNEzZcUMuy0='; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cqdzfsucpivsgznfpjxl.supabase.co https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151d2e" media="(prefers-color-scheme: dark)">
@@ -1139,6 +1139,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       <div class="ytog" role="tablist" aria-label="หมวด">
         <button type="button" class="ytab" role="tab" id="ysub-people" data-ysub="people" aria-controls="ysub-people-p" aria-selected="true" aria-label="รายชื่อ YMD" title="รายชื่อ YMD"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2A5 5 0 0 1 21 19"/></svg></button>
         <button type="button" class="ytab" role="tab" id="ysub-notes" data-ysub="notes" aria-controls="ysub-notes-p" aria-selected="false" tabindex="-1" aria-label="บันทึกสถานที่" title="บันทึกสถานที่"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></button>
+        <button type="button" class="ytab" role="tab" id="ysub-venues" data-ysub="venues" aria-controls="ysub-venues-p" aria-selected="false" tabindex="-1" aria-label="สถานที่ประชุม" title="สถานที่ประชุม"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg></button>
       </div>
     </div>
     <div class="subpanel" id="ysub-people-p" role="tabpanel" aria-labelledby="ysub-people">
@@ -1157,6 +1158,11 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       <button type="button" class="fab" id="yn-open" aria-label="เพิ่มสถานที่" title="เพิ่มสถานที่"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <ul class="list" id="yn-list"></ul>
       <p class="empty" id="yn-empty" hidden>ยังไม่มีสถานที่ที่บันทึกไว้ ลองเพิ่มด้านบนได้เลย</p>
+    </div>
+    <div class="subpanel" id="ysub-venues-p" role="tabpanel" aria-labelledby="ysub-venues" hidden>
+      <button type="button" class="fab" id="vm-open" aria-label="เพิ่มสถานที่ประชุม" title="เพิ่มสถานที่ประชุม"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <ul class="list" id="vm-list"></ul>
+      <p class="empty" id="vm-empty" hidden>ยังไม่มีสถานที่ประชุมที่บันทึกไว้ ลองเพิ่มด้านบนได้เลย</p>
     </div>
   </section>
   <section id="panel-visits" role="tabpanel" aria-labelledby="tab-visits" hidden>
@@ -1493,6 +1499,28 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     <div class="btns">
       <button type="button" class="btn ghost" id="yn-cancel">ยกเลิก</button>
       <button type="button" class="btn" id="yn-add">บันทึก</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="vmform" aria-labelledby="vmform-title">
+  <div class="form">
+    <h3 id="vmform-title">เพิ่มสถานที่ประชุม</h3>
+    <label>ตำบล *<input id="vm-tambon" type="text" list="vm-tambon-list" autocomplete="off" maxlength="100"></label>
+    <datalist id="vm-tambon-list"></datalist>
+    <label>ชื่อสถานที่ *<input id="vm-name" type="text" autocomplete="off" maxlength="200"></label>
+    <label>ลิงก์ Google Maps *<input id="vm-map" type="url" inputmode="url" autocomplete="off" placeholder="วางลิงก์ Google Maps ที่นี่"></label>
+    <div>
+      <button type="button" class="btn sm ghost" id="vm-loc">ใช้ตำแหน่งปัจจุบันของฉัน</button>
+      <p class="hint" id="vm-lochint">ยืนอยู่ที่สถานที่นั้น แล้วกดปุ่มนี้เพื่อใส่ลิงก์ Google Maps ให้อัตโนมัติ</p>
+    </div>
+    <label class="fck"><input id="vm-personal" type="checkbox"> อาคารส่วนบุคคล</label>
+    <label>โน้ต (ถ้ามี)<input id="vm-text" type="text" autocomplete="off" maxlength="300"></label>
+    <p class="warnline" id="vm-err" hidden></p>
+    <p class="hint">บันทึกไว้ในเครื่องนี้เท่านั้น</p>
+    <div class="btns">
+      <button type="button" class="btn ghost" id="vm-cancel">ยกเลิก</button>
+      <button type="button" class="btn" id="vm-add">บันทึก</button>
     </div>
   </div>
 </dialog>
@@ -4952,7 +4980,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     if (!$("settings").open) $("settings").showModal();
     refreshPush();
   }
-  const Y_FAV = "ymd_favorites", Y_CACHE = "ymd_places_cache", Y_VIS = "ymd_visible_cols", Y_NOTES = "ymd_custom_places", Y_SEED = "ymd_custom_seeded_v1", Y_SEEDN = "ymd_custom_seeded_names";
+  const Y_FAV = "ymd_favorites", Y_CACHE = "ymd_places_cache", Y_VIS = "ymd_visible_cols", Y_NOTES = "ymd_custom_places", Y_SEED = "ymd_custom_seeded_v1", Y_SEEDN = "ymd_custom_seeded_names", Y_VENUES = "ymd_meeting_venues";
   const TOKAN_URL = "https://tanawat40889.github.io/bkk11-tokan/";
   const Y_STATUSES = ["Active", "Visiting", "Visited", "Passive"];
   const Y_BUILTIN = [{ key: "status", label: "สถานะ" }, { key: "district", label: "เขต" }, { key: "note", label: "โน้ต" }, { key: "phone", label: "เบอร์โทร" }];
@@ -4986,7 +5014,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
 ];
   const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const contacts = { people: [], columns: [], favs: new Set(lsGet(Y_FAV, [])), vis: lsGet(Y_VIS, {}), notes: lsGet(Y_NOTES, []), q: "", nq: "", sub: "people", status: "Active", loaded: 0, loading: false, editId: null, link: { mtCo: null, name: "" }, linkOrig: null, linkSeq: 0, linkTimer: 0 };
+  const contacts = { people: [], columns: [], favs: new Set(lsGet(Y_FAV, [])), vis: lsGet(Y_VIS, {}), notes: lsGet(Y_NOTES, []), venues: lsGet(Y_VENUES, []), q: "", nq: "", vq: "", sub: "people", status: "Active", loaded: 0, loading: false, editId: null, link: { mtCo: null, name: "" }, linkOrig: null, linkSeq: 0, linkTimer: 0 };
   const favKey = p => "id:" + p.id;
   const yVisible = k => contacts.vis[k] !== false;
   const yMap = r => ({ id: r.id, mtCo: r.mt_co, nickname: r.nickname || "", googleMap: r.google_map, status: r.status, khet: r.tokan ? r.tokan.khet_name : null, phone: r.phone, note: r.note, extra: r.extra || {} });
@@ -5316,6 +5344,30 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     } catch (e) { if (e.status !== 401) { $("yc-err").textContent = yDescribe(e); $("yc-err").hidden = false; } }
   }
 
+  let ynEdit = null, vmEdit = null;
+  function ynOpen(n) {
+    ynEdit = n ? n.id : null;
+    $("ynform-title").textContent = n ? "แก้ไขสถานที่" : "เพิ่มสถานที่";
+    $("yn-name").value = n ? n.name : "";
+    $("yn-map").value = n ? n.googleMap || "" : "";
+    $("yn-text").value = n ? n.note || "" : "";
+    $("yn-err").hidden = true;
+    $("yn-lochint").textContent = "ยืนอยู่ที่สถานที่นั้น แล้วกดปุ่มนี้เพื่อใส่ลิงก์ Google Maps ให้อัตโนมัติ";
+    $("ynform").showModal();
+  }
+  function vmOpen(v) {
+    vmEdit = v ? v.id : null;
+    $("vmform-title").textContent = v ? "แก้ไขสถานที่ประชุม" : "เพิ่มสถานที่ประชุม";
+    $("vm-tambon-list").replaceChildren(...[...new Set(contacts.venues.map(x => x.tambon))].map(t => Object.assign(document.createElement("option"), { value: t })));
+    $("vm-tambon").value = v ? v.tambon : "";
+    $("vm-name").value = v ? v.name : "";
+    $("vm-map").value = v ? v.googleMap || "" : "";
+    $("vm-personal").checked = !!(v && v.personal);
+    $("vm-text").value = v ? v.note || "" : "";
+    $("vm-err").hidden = true;
+    $("vm-lochint").textContent = "ยืนอยู่ที่สถานที่นั้น แล้วกดปุ่มนี้เพื่อใส่ลิงก์ Google Maps ให้อัตโนมัติ";
+    $("vmform").showModal();
+  }
   function yNotesRender() {
     const noteQuery = contacts.nq.toLowerCase().trim(), shown = contacts.notes.filter(n => !noteQuery || (n.name + " " + (n.note || "")).toLowerCase().includes(noteQuery)).sort((a, b) => yByName(a.name, b.name));
     $("yn-list").replaceChildren(...shown.map(n => {
@@ -5329,30 +5381,68 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       pinEl.append(svgIcon(...IC_PIN));
       act.append(pinEl);
       top.append(main, act);
-      makeSwipe(li, top, [{ label: "ลบ", cls: "sw-del", fn: () => { contacts.notes = contacts.notes.filter(x => x.id !== n.id); lsSet(Y_NOTES, contacts.notes); yNotesRender(); } }]);
+      makeSwipe(li, top, [{ label: "แก้ไข", cls: "sw-edit", fn: () => ynOpen(n) }, { label: "ลบ", cls: "sw-del", fn: () => { contacts.notes = contacts.notes.filter(x => x.id !== n.id); lsSet(Y_NOTES, contacts.notes); yNotesRender(); } }]);
       return li;
     }));
     $("yn-empty").textContent = contacts.notes.length ? "ไม่พบสถานที่ที่ค้นหา" : "ยังไม่มีสถานที่ที่บันทึกไว้ ลองเพิ่มด้านบนได้เลย";
     $("yn-empty").hidden = shown.length > 0;
   }
+  function yVenuesRender() {
+    const q = contacts.vq.toLowerCase().trim();
+    const shown = contacts.venues.filter(v => !q || (v.tambon + " " + v.name + " " + (v.note || "")).toLowerCase().includes(q)).sort((a, b) => yCol.compare(a.tambon, b.tambon) || yByName(a.name, b.name));
+    const items = [];
+    let tambon = null;
+    for (const v of shown) {
+      if (v.tambon !== tambon) {
+        tambon = v.tambon;
+        items.push(el("li", "ysec", tambon + " · " + shown.filter(x => x.tambon === tambon).length + " แห่ง"));
+      }
+      items.push(yVenueCard(v));
+    }
+    $("vm-list").replaceChildren(...items);
+    $("vm-empty").textContent = contacts.venues.length ? "ไม่พบสถานที่ประชุมที่ค้นหา" : "ยังไม่มีสถานที่ประชุมที่บันทึกไว้ ลองเพิ่มด้านบนได้เลย";
+    $("vm-empty").hidden = shown.length > 0;
+  }
+  function yVenueCard(v) {
+    const li = el("li", "card ycard"), top = el("div", "ctop"), main = el("div", "cmain");
+    main.append(el("div", "ctitle", v.name));
+    const meta = el("div", "meta ysub");
+    if (v.personal) meta.append(el("span", "ykhet", "อาคารส่วนบุคคล"));
+    if (v.note) meta.append(el("span", null, v.note));
+    if (meta.childElementCount) main.append(meta);
+    const act = el("div", "yact"), url = safeUrl(v.googleMap);
+    const pinEl = el(url ? "a" : "span", "yb pin" + (url ? "" : " off"));
+    pinEl.setAttribute("aria-label", "เปิด Google Maps ของ " + v.name);
+    if (url) { pinEl.href = url; pinEl.target = "_blank"; pinEl.rel = "noopener noreferrer"; }
+    pinEl.append(svgIcon(...IC_PIN));
+    act.append(pinEl);
+    top.append(main, act);
+    makeSwipe(li, top, [{ label: "แก้ไข", cls: "sw-edit", fn: () => vmOpen(v) }, { label: "ลบ", cls: "sw-del", fn: () => { contacts.venues = contacts.venues.filter(x => x.id !== v.id); lsSet(Y_VENUES, contacts.venues); yVenuesRender(); } }]);
+    return li;
+  }
   function ySub(id) {
-    for (const k of ["people", "notes"]) {
+    for (const k of ["people", "notes", "venues"]) {
       const on = k === id, t = $("ysub-" + k);
       t.setAttribute("aria-selected", String(on));
       t.tabIndex = on ? 0 : -1;
       $("ysub-" + k + "-p").hidden = !on;
     }
     contacts.sub = id;
-    $("y-q").value = id === "notes" ? contacts.nq : contacts.q;
-    $("y-q").placeholder = id === "notes" ? "ค้นหาสถานที่" : "ค้นหาชื่อเล่น โน้ต เขต";
+    $("y-q").value = { people: contacts.q, notes: contacts.nq, venues: contacts.vq }[id];
+    $("y-q").placeholder = { people: "ค้นหาชื่อเล่น โน้ต เขต", notes: "ค้นหาสถานที่", venues: "ค้นหาตำบลหรือสถานที่ประชุม" }[id];
     if (id === "notes") yNotesRender();
+    if (id === "venues") yVenuesRender();
   }
   function yInit() {
     ySeedPlaces();
     const cached = lsGet(Y_CACHE, null);
     if (memAuthed() && cached && Array.isArray(cached.people) && cached.people.length && cached.people[0].id !== undefined) { contacts.people = cached.people; contacts.columns = cached.columns || []; }
-    for (const k of ["people", "notes"]) $("ysub-" + k).onclick = () => ySub(k);
-    $("y-q").oninput = e => { if (contacts.sub === "notes") { contacts.nq = e.target.value; yNotesRender(); } else { contacts.q = e.target.value; yRender(); } };
+    for (const k of ["people", "notes", "venues"]) $("ysub-" + k).onclick = () => ySub(k);
+    $("y-q").oninput = e => {
+      if (contacts.sub === "notes") { contacts.nq = e.target.value; yNotesRender(); }
+      else if (contacts.sub === "venues") { contacts.vq = e.target.value; yVenuesRender(); }
+      else { contacts.q = e.target.value; yRender(); }
+    };
     for (const b of $("y-stat").querySelectorAll("button")) b.onclick = () => {
       contacts.status = b.dataset.status;
       for (const x of $("y-stat").querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b));
@@ -5373,8 +5463,8 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       if (!q) { contacts.linkSeq++; $("yf-linklist").replaceChildren(); return; }
       contacts.linkTimer = setTimeout(() => yLinkSearch(q), 300);
     };
-    for (const id of ["yform", "ycols", "ynform"]) $(id).addEventListener("click", e => { if (e.target === $(id)) $(id).close(); });
-    $("yn-open").onclick = () => { $("yn-name").value = ""; $("yn-map").value = ""; $("yn-text").value = ""; $("yn-err").hidden = true; $("yn-lochint").textContent = "ยืนอยู่ที่สถานที่นั้น แล้วกดปุ่มนี้เพื่อใส่ลิงก์ Google Maps ให้อัตโนมัติ"; $("ynform").showModal(); };
+    for (const id of ["yform", "ycols", "ynform", "vmform"]) $(id).addEventListener("click", e => { if (e.target === $(id)) $(id).close(); });
+    $("yn-open").onclick = () => ynOpen(null);
     $("yn-cancel").onclick = () => $("ynform").close();
     $("yn-add").onclick = () => {
       const name = $("yn-name").value.trim(), mapLink = $("yn-map").value.trim(), note = $("yn-text").value.trim();
@@ -5382,10 +5472,30 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       if (!name || !mapLink) return bad("กรุณาใส่ชื่อสถานที่และลิงก์ Google Maps");
       if (!safeUrl(mapLink)) return bad("ลิงก์ต้องขึ้นต้นด้วย http:// หรือ https://");
       bad("");
-      contacts.notes.unshift({ id: yUuid(), name, googleMap: mapLink, note: note || null, createdAt: Date.now() });
+      const entry = { name, googleMap: mapLink, note: note || null };
+      if (ynEdit) Object.assign(contacts.notes.find(x => x.id === ynEdit), entry);
+      else contacts.notes.unshift({ id: yUuid(), ...entry, createdAt: Date.now() });
       lsSet(Y_NOTES, contacts.notes);
+      ynEdit = null;
       $("ynform").close();
       yNotesRender();
+    };
+    $("vm-open").onclick = () => vmOpen(null);
+    $("vm-cancel").onclick = () => $("vmform").close();
+    $("vm-loc").onclick = () => yLocate("vm");
+    $("vm-add").onclick = () => {
+      const tambon = $("vm-tambon").value.trim(), name = $("vm-name").value.trim(), mapLink = $("vm-map").value.trim(), note = $("vm-text").value.trim();
+      const bad = m => { $("vm-err").textContent = m; $("vm-err").hidden = !m; };
+      if (!tambon || !name || !mapLink) return bad("กรุณาใส่ตำบล ชื่อสถานที่ และลิงก์ Google Maps");
+      if (!safeUrl(mapLink)) return bad("ลิงก์ต้องขึ้นต้นด้วย http:// หรือ https://");
+      bad("");
+      const entry = { tambon, name, googleMap: mapLink, personal: $("vm-personal").checked, note: note || null };
+      if (vmEdit) Object.assign(contacts.venues.find(x => x.id === vmEdit), entry);
+      else contacts.venues.unshift({ id: yUuid(), ...entry, createdAt: Date.now() });
+      lsSet(Y_VENUES, contacts.venues);
+      vmEdit = null;
+      $("vmform").close();
+      yVenuesRender();
     };
     yRender();
   }
