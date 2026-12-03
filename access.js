@@ -3,7 +3,7 @@
   const URL_ = "https://cqdzfsucpivsgznfpjxl.supabase.co";
   const PUBLISHABLE_KEY = "sb_publishable_XkUBjE3M7HUiuDv7YwsbKA_mSu0ToEc";
   const SESSION_KEY = "tokan_session_v1";
-  const FEATURES = [["items", "ต้องส่ง"], ["maps", "แผนที่"], ["access", "จัดการสิทธิ์"]];
+  const FEATURES = [["items", "ต้องส่ง"], ["maps", "แผนที่"], ["study", "กลุ่มการศึกษา"], ["access", "จัดการสิทธิ์"]];
   const LABEL = { ...Object.fromEntries(FEATURES), signin: "เข้าระบบ" };
 
   const $ = id => document.getElementById(id);
@@ -81,6 +81,7 @@
     signin: (a, b) => Number(canSignIn(a)) - Number(canSignIn(b)),
     items: (a, b) => Number(has(a, "items")) - Number(has(b, "items")),
     maps: (a, b) => Number(has(a, "maps")) - Number(has(b, "maps")),
+    study: (a, b) => Number(has(a, "study")) - Number(has(b, "study")),
     access: (a, b) => Number(has(a, "access")) - Number(has(b, "access"))
   };
   const sorted = list => list.map((p, i) => [p, i]).sort((x, y) => sortDir * SORTS[sortKey](x[0], y[0]) || compareThai(x[0].name, y[0].name) || x[1] - y[1]).map(x => x[0]);

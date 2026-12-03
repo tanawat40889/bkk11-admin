@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RnMANDlNRl80wU2EhQKhppXnF9QUWF2fffA/SqIpS3U=' 'sha256-wzPdhiyX1IlGiSPEu+EuVYqs5skFUndoHFXLnLfd/JQ=' 'sha256-9ysDMZ/H1RMjJI3pK3vANzTSWtq2Voh8L86bqXQmr5Q='; style-src 'self' https://fonts.googleapis.com 'sha256-CWIp5E6Zkj35tHa7fZg1mcb9pe8SrSpoO7DzKuzc7S4='; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cqdzfsucpivsgznfpjxl.supabase.co https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RnMANDlNRl80wU2EhQKhppXnF9QUWF2fffA/SqIpS3U=' 'sha256-wzPdhiyX1IlGiSPEu+EuVYqs5skFUndoHFXLnLfd/JQ=' 'sha256-lo6ueVEdB73B6Gfqskjt9d38Ou2t+4VGZLfdRCmYY50='; style-src 'self' https://fonts.googleapis.com 'sha256-CWIp5E6Zkj35tHa7fZg1mcb9pe8SrSpoO7DzKuzc7S4='; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cqdzfsucpivsgznfpjxl.supabase.co https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151d2e" media="(prefers-color-scheme: dark)">
@@ -1347,13 +1347,17 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       <span class="moreico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span>
       <span class="moretxt"><b>บทพิธีกรงานวัด</b><small>บทพิธีสวดมนต์อุทิศส่วนกุศล พิมพ์ชื่อหรือดึงจากฐานข้อมูลสมาชิก อ่านบนมือถือ/iPad</small></span>
     </button>
+    <a class="morebtn" id="open-study" href="study.html" hidden>
+      <span class="moreico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.6 3.5 5v13c3.5-.4 6.5 0 8.5 1.5 2-1.5 5-1.9 8.5-1.5V5c-3.5-.4-6.5 0-8.5 1.5z"/><path d="M12 6.5v13"/></svg></span>
+      <span class="moretxt"><b>กลุ่มการศึกษา</b><small>เช็กลิสต์โทรตามรายเดือน และประวัติการเข้าจากชีต</small></span>
+    </a>
     <a class="morebtn" id="open-admin" href="forms.html" hidden>
       <span class="moreico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l7 2.8v5c0 4.2-2.9 7.6-7 9.2-4.1-1.6-7-5-7-9.2v-5z"/><path d="M9 12l2.2 2.2L15.4 10"/></svg></span>
       <span class="moretxt"><b>แอดมิน</b><small>แบบฟอร์ม พื้นที่ และลิงก์เข้าระบบ (หัวหน้ายุวชนชาย ระดับรวมภาค)</small></span>
     </a>
     <a class="morebtn" id="open-access" href="access.html" hidden>
       <span class="moreico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
-      <span class="moretxt"><b>จัดการสิทธิ์</b><small>เปิดหน้าแยก · ติ๊กว่าใครใช้ ต้องส่ง / แผนที่ ได้ (เฉพาะเจ้าของและคนที่ได้รับสิทธิ์)</small></span>
+      <span class="moretxt"><b>จัดการสิทธิ์</b><small>เปิดหน้าแยก · ติ๊กว่าใครใช้ ต้องส่ง / แผนที่ / กลุ่มการศึกษา ได้ (เฉพาะเจ้าของและคนที่ได้รับสิทธิ์)</small></span>
     </a>
     <a class="morebtn" href="https://tanawat40889.github.io/bkk11-boardgames/" target="_blank" rel="noopener">
       <span class="moreico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="15.5" cy="15.5" r=".9"/></svg></span>
@@ -2349,6 +2353,8 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     try { localStorage.removeItem(ELIG_KEY); localStorage.removeItem("bkk11-events"); localStorage.removeItem(ACCESS_KEY); localStorage.removeItem("ymd_places_cache"); } catch (e) {}
     ACCESS = { known: false, owner: false, features: [] };
     $("open-admin").hidden = true;
+    $("open-study").hidden = true;
+    $("open-access").hidden = true;
     for (const d of document.querySelectorAll("dialog[open]")) d.close();
     showLoginForm(message);
   }
@@ -5593,6 +5599,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       yRender();
     }
     $("open-access").hidden = !canUse("access");
+    $("open-study").hidden = !canUse("study");
     const cur = tabs.find(t => t.getAttribute("aria-selected") === "true");
     if ((!items && (!cur || cur.dataset.tab === "items")) || (!uiOpen("maps") && cur && cur.dataset.tab === "ymd")) showTab("visits");
     refreshBadges();

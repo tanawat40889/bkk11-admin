@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cqdzfsucpivsgznfpjxl.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151d2e" media="(prefers-color-scheme: dark)">
+<title>กลุ่มการศึกษา · Admin รภ.11</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-ui.css">
+<link rel="stylesheet" href="study.css">
+<script src="admin-nav.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <h1>กลุ่มการศึกษา</h1>
+    <a class="close" href="./" aria-label="ปิด กลับหน้าแรก"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+  </div>
+</header>
+
+<main class="study">
+  <p id="msg" class="loading" role="status">กำลังโหลด…</p>
+  <p id="signin-hint" class="hint" hidden>ยังไม่ได้เข้าสู่ระบบ <a href="./">ไปหน้าแรกเพื่อเข้าสู่ระบบ</a></p>
+
+  <div id="content" hidden>
+    <nav class="tabs" role="tablist" aria-label="มุมมอง">
+      <button type="button" role="tab" data-tab="list" aria-selected="true">เช็กลิสต์</button>
+      <button type="button" role="tab" data-tab="round" aria-selected="false">สรุปรอบ</button>
+      <button type="button" role="tab" data-tab="year" aria-selected="false">ทั้งปี</button>
+      <button type="button" role="tab" data-tab="people" aria-selected="false">รายชื่อ <span id="unmatchedCount" class="count-badge" hidden></span></button>
+    </nav>
+    <div id="period" class="period">
+      <button type="button" id="prev" aria-label="ก่อนหน้า">‹</button>
+      <h2 id="periodLabel" aria-live="polite"></h2>
+      <button type="button" id="next" aria-label="ถัดไป">›</button>
+    </div>
+    <section id="pane" role="tabpanel"></section>
+  </div>
+</main>
+
+<button type="button" id="add" class="fab" hidden>+ เพิ่มคน</button>
+<p id="status" class="toast" role="status" hidden></p>
+
+<dialog id="person" class="sheet" aria-labelledby="personName">
+  <form id="personForm" novalidate>
+    <header class="sheet-head">
+      <div>
+        <h2 id="personName"></h2>
+        <p id="personMeta" class="hint"></p>
+      </div>
+    </header>
+    <div id="personCalls" class="calls"></div>
+    <fieldset>
+      <legend>ผลการโทร</legend>
+      <div id="personCall" class="seg"></div>
+    </fieldset>
+    <fieldset>
+      <legend>น้องตอบว่า</legend>
+      <div id="personReply" class="seg"></div>
+    </fieldset>
+    <label class="tick"><input type="checkbox" id="personCar"> ต้องการรถรับ</label>
+    <label class="field">หมายเหตุ<textarea id="personNote" rows="2" maxlength="500"></textarea></label>
+    <div>
+      <p class="lab">การเข้าจากชีต <span id="personYear"></span></p>
+      <div id="personHistory" class="history"></div>
+    </div>
+    <p id="personBy" class="hint"></p>
+    <div class="actions">
+      <span class="grow"></span>
+      <button type="button" class="btn ghost" data-close>ยกเลิก</button>
+      <button type="submit" class="btn">บันทึก</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="edit" class="sheet" aria-labelledby="editTitle">
+  <form id="editForm" novalidate>
+    <header class="sheet-head"><h2 id="editTitle"></h2></header>
+    <label class="field">ชื่อเล่น<input id="editNick" maxlength="60" required autocomplete="off"></label>
+    <label class="field">ชื่อ-นามสกุล<input id="editName" maxlength="200" autocomplete="off"></label>
+    <div class="two">
+      <label class="field">ชั้นเรียน<input id="editGrade" maxlength="30" autocomplete="off"></label>
+      <label class="field">เขต<input id="editKhet" maxlength="60" list="khets" autocomplete="off"></label>
+    </div>
+    <datalist id="khets"></datalist>
+    <label class="field">เบอร์โทร<input id="editPhone" type="tel" maxlength="40" autocomplete="off"></label>
+    <label class="field" id="editContactRow">ผูกกับรายชื่อ YMD<select id="editContact"></select></label>
+    <div>
+      <p class="lab">ชื่อในชีต</p>
+      <ul id="editKeys" class="keys"></ul>
+      <select id="editAddKey" aria-label="เพิ่มชื่อในชีต"></select>
+    </div>
+    <label class="tick"><input type="checkbox" id="editActive"> อยู่ในกลุ่ม</label>
+    <p id="editError" class="err-note" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" class="btn danger" id="editDelete">ลบ</button>
+      <span class="grow"></span>
+      <button type="button" class="btn ghost" data-close>ยกเลิก</button>
+      <button type="submit" class="btn">บันทึก</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="match" class="sheet" aria-labelledby="matchTitle">
+  <header class="sheet-head">
+    <div>
+      <h2 id="matchTitle"></h2>
+      <p id="matchMeta" class="hint"></p>
+    </div>
+  </header>
+  <input id="matchSearch" type="search" placeholder="ค้นหาชื่อในกลุ่ม" aria-label="ค้นหาชื่อในกลุ่ม" autocomplete="off">
+  <ul id="matchList" class="keys"></ul>
+  <div class="actions">
+    <button type="button" class="btn ghost" id="matchNew">เพิ่มเป็นคนใหม่</button>
+    <span class="grow"></span>
+    <button type="button" class="btn ghost" data-close>ไว้ทีหลัง</button>
+  </div>
+</dialog>
+
+<script src="study.js"></script>
+</body>
+</html>
