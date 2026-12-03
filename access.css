@@ -49,8 +49,9 @@ td.nm, td.po, td.fa, td.ar { overflow-wrap: anywhere; }
 td.po, td.fa { min-width: 7em; }
 td.ar { min-width: 148px; }
 
-.chkcol { width: 100px; min-width: 92px; text-align: center; }
-.chkcol .sortbtn { text-align: center; }
+.chkcol { width: 76px; min-width: 76px; text-align: center; }
+thead th.chkcol { padding-left: 4px; padding-right: 4px; white-space: normal; }
+.chkcol .sortbtn { text-align: center; white-space: normal; }
 th[data-sort="signin"], td.when + td.chk { border-left: 1px solid var(--line); }
 td.chk { padding: 0; text-align: center; }
 td.chk label { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; min-width: 40px; cursor: pointer; }
@@ -104,7 +105,7 @@ td.chk input:checked ~ .state::after { content: "เปิด"; }
   table { min-width: 0; }
   th, td { padding-left: 8px; padding-right: 8px; }
   td.nm { min-width: 176px; }
-  td.ar { min-width: 128px; }
+  td.ar { min-width: 112px; }
 }
 
 @media (max-width: 760px) {
