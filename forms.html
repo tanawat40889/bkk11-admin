@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cqdzfsucpivsgznfpjxl.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151d2e" media="(prefers-color-scheme: dark)">
+<title>จัดการแบบฟอร์ม · Admin รภ.11</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Prompt:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-ui.css">
+<link rel="stylesheet" href="areas.css">
+<link rel="stylesheet" href="forms.css">
+<link rel="stylesheet" href="form1050.css">
+<script src="admin-nav.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <h1>จัดการแบบฟอร์ม <span id="formCount" class="badge" hidden></span></h1>
+    <nav class="adminnav" aria-label="เมนูแอดมิน">
+      <a id="open-forms" href="forms.html" aria-current="page" hidden>แบบฟอร์ม</a>
+      <a id="open-areas" href="areas.html" hidden>พื้นที่</a>
+      <a id="open-access" href="access.html" hidden>สิทธิ์</a>
+      <a id="open-home" href="./">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<main class="areas">
+  <p id="msg" class="areas-msg" role="status">กำลังโหลด…</p>
+  <p id="signin-hint" class="hint" hidden>เข้าสู่ระบบได้ที่หน้า <a href="access.html">จัดการสิทธิ์</a> หรือหน้าโทกัง แล้วกลับมาที่หน้านี้</p>
+
+  <section id="content" hidden>
+      <p class="hint">แบบฟอร์ม 1050 / 1020 / 2020 ที่สมาชิกกดส่งมาจากหน้าโทกัง กด <b>เปิด / แก้ไข</b> เพื่อดู แก้ทุกช่องได้ แล้วกด <b>อนุมัติ</b> หรือ <b>ไม่อนุมัติ</b></p>
+      <div class="controls">
+      <div class="toolbar">
+        <select id="formStatus" aria-label="กรองตามสถานะ">
+          <option value="pending">รอตรวจสอบ</option>
+          <option value="approved_unsent">อนุมัติแล้ว · รอส่งอีเมล</option>
+          <option value="sent">ส่งอีเมลแล้ว</option>
+          <option value="rejected">ไม่อนุมัติ</option>
+          <option value="">ทั้งหมด</option>
+        </select>
+        <select id="formType" aria-label="กรองตามชนิดแบบฟอร์ม">
+          <option value="">ทุกแบบ</option>
+          <option value="1050">แบบ 1050 (ติดต่องานทะเบียน)</option>
+          <option value="1020">แบบ 1020 (ขอเสนอหัวหน้า)</option>
+          <option value="2020">แบบ 2020 (บัตรสมาชิกบำรุง)</option>
+        </select>
+        <button type="button" id="formReload" class="btn-outline">รีเฟรช</button>
+        <p id="formPhotoStats" class="dim"></p>
+        <button type="button" id="formOrphanBtn" class="btn-outline" hidden></button>
+      </div>
+      <div id="formBulk" class="bulk" hidden>
+        <label class="bulk-all"><input type="checkbox" id="formSelAll"> เลือกทั้งหมด</label>
+        <span id="formSelCount" class="dim"></span>
+        <button type="button" id="formBulkBtn" class="btn-solid" disabled>อนุมัติ + ส่งอีเมลที่เลือก (ฉบับเดียว)</button>
+        <p class="hint bulk-limit">ส่งอีเมลรวมได้ครั้งละ <b>ไม่เกิน 10 ฉบับ</b> (ไฟล์แนบรวมจะได้ไม่ใหญ่เกินที่อีเมลรับได้) ถ้ามีมากกว่านี้ ให้ส่งทีละชุด</p>
+      </div>
+      <p id="formBulkWarn" class="hint" hidden></p>
+      <p id="formBulkMsg" class="status" role="status" hidden></p>
+      </div>
+      <div id="formList"></div>
+  </section>
+</main>
+
+<script src="forms-spec.js"></script>
+<script src="form1050.js"></script>
+<script src="forms.js"></script>
+</body>
+</html>

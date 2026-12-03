@@ -13,24 +13,31 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-ui.css">
 <link rel="stylesheet" href="access.css">
+<script src="admin-nav.js"></script>
 </head>
 <body>
 <header class="top">
   <div class="top-in">
     <h1>จัดการสิทธิ์การเข้าถึง</h1>
     <span class="who" id="who"></span>
-    <a class="btn ghost" id="open-areas" href="areas.html" hidden>จัดการพื้นที่</a>
     <button type="button" class="btn ghost" id="logout" hidden>ออกจากระบบ</button>
+    <nav class="adminnav" aria-label="เมนูแอดมิน">
+      <a id="open-forms" href="forms.html" hidden>แบบฟอร์ม</a>
+      <a id="open-areas" href="areas.html" hidden>พื้นที่</a>
+      <a id="open-access" href="access.html" aria-current="page" hidden>สิทธิ์</a>
+      <a id="open-home" href="./">Admin</a>
+    </nav>
   </div>
 </header>
 
-<main>
+<main class="access">
   <p class="loading" id="loading" role="status">กำลังโหลด…</p>
 
   <section class="card narrow" id="login" hidden>
     <h2>เข้าสู่ระบบ</h2>
-    <p class="hint">ใช้บัญชีเดียวกับโทกัง · หน้านี้เปิดได้เฉพาะเจ้าของระบบและคนที่เจ้าของติ๊กสิทธิ์ให้</p>
+    <p class="hint">ใช้บัญชีเดียวกับโทกัง · หน้านี้เปิดได้เฉพาะเจ้าของระบบ คนที่เจ้าของติ๊กสิทธิ์ให้ และหัวหน้ายุวชนชาย ระดับรวมภาค</p>
     <form id="login-form" autocomplete="off">
       <label>ชื่อ<input id="login-name" type="text" required maxlength="100" autocomplete="off"></label>
       <label>รหัสสมาชิก<input id="login-code" type="password" required maxlength="100" autocomplete="off" inputmode="numeric"></label>
@@ -45,10 +52,16 @@
   </section>
 
   <section id="app" hidden>
-    <div class="stats" id="stats"></div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="ส่วนของหน้าสิทธิ์">
+      <button type="button" role="tab" id="tabRights" aria-controls="paneRights" aria-selected="true">สิทธิ์ใช้งาน</button>
+      <button type="button" role="tab" id="tabLinks" aria-controls="paneLinks" aria-selected="false">ลิงก์เข้าระบบ</button>
+    </div>
 
-    <div class="toolbar">
+    <div class="pane" id="paneRights" role="tabpanel" aria-labelledby="tabRights">
+    <div class="toolbar" id="rightsBar">
       <input type="search" id="q" placeholder="ค้นหาชื่อ ตำแหน่ง ภาค เขต" aria-label="ค้นหา" autocomplete="off">
+      <button type="button" class="btn ghost" id="filterToggle" aria-expanded="false" aria-controls="filters">ตัวกรอง</button>
+      <div class="filters" id="filters">
       <select id="fa" aria-label="ฝ่าย"><option value="">ทุกฝ่าย</option></select>
       <select id="mode" aria-label="แสดง">
         <option value="all">แสดงทั้งหมด</option>
@@ -65,9 +78,11 @@
         <button type="button" class="btn ghost" id="sortdir" aria-label="สลับน้อยไปมาก / มากไปน้อย">↑</button>
       </span>
       <button type="button" class="btn ghost" id="reload">รีเฟรช</button>
+      </div>
       <span class="status" id="status" role="status" aria-live="polite"></span>
     </div>
 
+    <div class="split">
     <div class="tablewrap">
       <table id="tbl">
         <thead>
@@ -77,23 +92,42 @@
             <th scope="col" data-sort="fa"><button type="button" class="sortbtn">ฝ่าย</button></th>
             <th scope="col" data-sort="area"><button type="button" class="sortbtn">ภาค · เขต</button></th>
             <th scope="col" data-sort="when"><button type="button" class="sortbtn">เข้าใช้ล่าสุด</button></th>
-            <th scope="col" class="chkcol" data-sort="signin"><button type="button" class="sortbtn">เข้าระบบ</button><small id="cnt-signin"></small></th>
-            <th scope="col" class="chkcol" data-sort="items"><button type="button" class="sortbtn">ต้องส่ง</button><small id="cnt-items"></small></th>
-            <th scope="col" class="chkcol" data-sort="maps"><button type="button" class="sortbtn">แผนที่</button><small id="cnt-maps"></small></th>
-            <th scope="col" class="chkcol" data-sort="access"><button type="button" class="sortbtn">จัดการสิทธิ์</button><small id="cnt-access"></small></th>
+            <th scope="col" class="chkcol" data-sort="signin"><button type="button" class="sortbtn">เข้าระบบ</button><small>ใช้บัญชีได้</small></th>
+            <th scope="col" class="chkcol" data-sort="items"><button type="button" class="sortbtn">ต้องส่ง</button><small>เมนูต้องส่ง</small></th>
+            <th scope="col" class="chkcol" data-sort="maps"><button type="button" class="sortbtn">แผนที่</button><small>สมุดรายชื่อ</small></th>
+            <th scope="col" class="chkcol" data-sort="access"><button type="button" class="sortbtn">จัดการสิทธิ์</button><small>แก้สิทธิ์คนอื่น</small></th>
           </tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
+      <p class="empty" id="empty" hidden>ไม่พบรายชื่อที่ตรงกับที่ค้นหา</p>
     </div>
-    <p class="empty" id="empty" hidden>ไม่พบรายชื่อที่ตรงกับที่ค้นหา</p>
+    <aside class="side">
+    <details class="help" id="help">
+      <summary>แต่ละสิทธิ์ใช้ทำอะไร</summary>
     <p class="hint">แสดงเฉพาะคนที่ลงทะเบียนแล้ว (เคยล็อกอินเข้าระบบอย่างน้อยหนึ่งครั้ง) · ติ๊ก = ใช้ได้ · เอาติ๊กออก = ใช้ไม่ได้ · มีผลภายใน 1 นาที · เจ้าของใช้ได้ทุกอย่างเสมอ · ช่อง "จัดการสิทธิ์" (ให้คนอื่นเปิดหน้านี้ได้) เจ้าของเป็นคนติ๊กเท่านั้น</p>
     <p class="hint">ช่อง "เข้าระบบ": เอาติ๊กออก = ปลดสิทธิ์ ลิงก์/QR ของคนนั้นใช้ไม่ได้ ออกจากระบบทุกเครื่อง และเข้าไม่ได้ทุกวิธี (รวมพิมพ์ชื่อเอง) จนกว่าจะติ๊กคืน · ติ๊กคืนแล้วต้องออกลิงก์ใหม่ให้เขา (ที่หน้ารายละเอียดสมาชิกในโทกัง) · ปลดเจ้าของหรือตัวเองไม่ได้ · ปลดคนที่ถือสิทธิ์จัดการสิทธิ์ ต้องเป็นเจ้าของ</p>
-
-    <details class="hist">
+    </details>
+    <details class="hist" id="hist">
       <summary>ประวัติการเปลี่ยนแปลงล่าสุด</summary>
       <ul id="log"></ul>
     </details>
+    </aside>
+    </div>
+    </div>
+
+    <div class="pane" id="paneLinks" role="tabpanel" aria-labelledby="tabLinks" hidden>
+      <form id="linkForm" class="toolbar">
+        <input type="search" id="linkSearch" placeholder="ค้นหาชื่อสมาชิก เช่น สมชาย" aria-label="ค้นหาชื่อสมาชิก" autocomplete="off" maxlength="60">
+        <button type="submit" class="btn ghost">ค้นหา</button>
+      </form>
+      <div class="scroll">
+      <p class="hint"><b>ปลดสิทธิ์</b> = ลิงก์ของคนนั้นใช้ไม่ได้ + ออกจากระบบทุกเครื่อง + เข้าระบบไม่ได้ทุกวิธี จนกว่าจะกด <b>คืนสิทธิ์</b> (คืนแล้วต้องออกลิงก์ใหม่ให้เขา) · ถ้าแค่เปลี่ยนลิงก์ ไปที่หน้ารายละเอียดสมาชิกในหน้าโทกัง</p>
+      <p class="err" id="linkErr" role="alert" hidden></p>
+      <p class="hint" id="linkTotal" role="status"></p>
+      <div id="linkList"></div>
+      </div>
+    </div>
   </section>
 </main>
 <script src="access.js"></script>

@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RnMANDlNRl80wU2EhQKhppXnF9QUWF2fffA/SqIpS3U=' 'sha256-wzPdhiyX1IlGiSPEu+EuVYqs5skFUndoHFXLnLfd/JQ=' 'sha256-wV2l5MdtmNQ4vCGLhuoiU5+HyklMFDhzO4wd1Jd4bb0='; style-src 'self' https://fonts.googleapis.com 'sha256-TIlyixd/voQNOtVxH35hHzeS7k62BnV+KNEzZcUMuy0='; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cqdzfsucpivsgznfpjxl.supabase.co https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RnMANDlNRl80wU2EhQKhppXnF9QUWF2fffA/SqIpS3U=' 'sha256-wzPdhiyX1IlGiSPEu+EuVYqs5skFUndoHFXLnLfd/JQ=' 'sha256-9ysDMZ/H1RMjJI3pK3vANzTSWtq2Voh8L86bqXQmr5Q='; style-src 'self' https://fonts.googleapis.com 'sha256-CWIp5E6Zkj35tHa7fZg1mcb9pe8SrSpoO7DzKuzc7S4='; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cqdzfsucpivsgznfpjxl.supabase.co https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151d2e" media="(prefers-color-scheme: dark)">
@@ -26,7 +26,7 @@
   --bg: #f3f6fb;
   --card: #fff;
   --ink: #14213d;
-  --mute: #5a6a85;
+  --mute: #55647f;
   --line: #dbe3ef;
   --brand: #1d4ed8;
   --brand-ink: #fff;
@@ -110,6 +110,7 @@
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-bottom: calc(100px + var(--sab)); }
 button { touch-action: manipulation; }
+::placeholder { color: var(--mute); opacity: 1; }
 body {
   font-family: "Noto Sans Thai", system-ui, sans-serif;
   background: var(--bg);
@@ -297,7 +298,7 @@ dialog.full { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh
 .ysub { display: flex; flex-wrap: nowrap; align-items: center; gap: 2px 6px; overflow: hidden; white-space: nowrap; }
 .ysub > * { flex: none; }
 .ysub > span:last-child:not(.ybadge):not(.ykhet) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.ybadge { padding: 0 8px; font-size: .75rem; font-weight: 700; line-height: 1.5; color: #fff; border-radius: 999px; }
+.ybadge { padding: 0 8px; font-size: .75rem; font-weight: 700; line-height: 1.5; color: var(--card); border-radius: 999px; }
 .ybadge.Active { background: var(--ok); }
 .ybadge.Visiting { background: var(--warn); }
 .ybadge.Visited { background: var(--brand); }
@@ -307,7 +308,7 @@ dialog.full { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh
 .yb { display: grid; place-items: center; width: 44px; height: 44px; color: var(--brand); border-radius: 50%; }
 .yb.off { opacity: .3; }
 .yb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.swact .sw-fav { background: #d97706; }
+.swact .sw-fav { background: #b45309; }
 .swact .sw-tok { background: #7c3aed; }
 .ylink { display: grid; gap: 8px; }
 .ylinkcur { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .875rem; }
@@ -358,7 +359,7 @@ dialog.full { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh
 .sgroup.today { color: var(--brand); }
 .scard { border-left: 4px solid var(--mute); }
 .scard.ymd { border-left-color: var(--brand); }
-.scard.past { opacity: .55; }
+.scard.past { border-left-color: var(--mute); }
 .scard .pill { align-self: center; margin-right: 12px; }
 .addcal.addmonth { margin: 0 0 0 auto; padding: 0 0 0 8px; }
 .addcal { min-height: 36px; margin-top: 2px; padding: 6px 0; font: inherit; font-size: .8125rem; color: var(--brand); background: none; border: 0; cursor: pointer; }
@@ -425,7 +426,8 @@ a.morebtn { text-decoration: none; }
   border-radius: var(--r);
   overflow: hidden;
 }
-.card.past { opacity: .6; }
+.card.past, .card.past .swbody, .card.done, .card.done .swbody, .mrow.past, .mrow.past .swbody, .mrow.done, .mrow.done .swbody { background: var(--bg); }
+.card.past :is(.ctitle, .stime, .addcal), .mrow.past .mtitle, .mrow.done .mtitle { color: var(--mute); }
 .ctop { display: flex; align-items: stretch; }
 .tick {
   flex: none;
@@ -460,7 +462,6 @@ a.morebtn { text-decoration: none; }
   border-width: 0 2.5px 2.5px 0;
   transform: rotate(45deg);
 }
-.card.done { opacity: .75; }
 .card.done .ctitle { text-decoration: line-through; color: var(--mute); }
 .chead {
   display: flex;
@@ -606,7 +607,7 @@ a.morebtn { text-decoration: none; }
   transform: rotate(45deg);
 }
 .occtop .occ-head { flex: 1; }
-.occ.done .occ-date, .occ.done .mtitle { opacity: .65; }
+.occ.done .occ-date, .occ.done .mtitle { color: var(--mute); }
 .occ-head[aria-expanded="true"] .chev { transform: rotate(-135deg); margin: 4px 3px 0; }
 .occ-body { padding: 0 0 12px; }
 .tag { font-size: .6875rem; font-weight: 500; color: var(--warn); background: var(--warn-bg); padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
@@ -751,8 +752,6 @@ dialog > .form > .btns:last-child { position: sticky; bottom: 0; z-index: 2; mar
 }
 .mrow.swipe { display: block; padding: 0; overflow: hidden; }
 .mrow .minner { display: flex; align-items: center; gap: 10px; padding: 14px 12px 14px 14px; }
-.mrow.past { opacity: .75; }
-.mrow.done { opacity: .6; }
 .mrow.next { border-color: var(--brand); }
 .mbody .meta { margin-top: 4px; }
 .mbody .meta + .meta { margin-top: 2px; }
@@ -1348,6 +1347,10 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       <span class="moreico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span>
       <span class="moretxt"><b>บทพิธีกรงานวัด</b><small>บทพิธีสวดมนต์อุทิศส่วนกุศล พิมพ์ชื่อหรือดึงจากฐานข้อมูลสมาชิก อ่านบนมือถือ/iPad</small></span>
     </button>
+    <a class="morebtn" id="open-admin" href="forms.html" hidden>
+      <span class="moreico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l7 2.8v5c0 4.2-2.9 7.6-7 9.2-4.1-1.6-7-5-7-9.2v-5z"/><path d="M9 12l2.2 2.2L15.4 10"/></svg></span>
+      <span class="moretxt"><b>แอดมิน</b><small>แบบฟอร์ม พื้นที่ และลิงก์เข้าระบบ (หัวหน้ายุวชนชาย ระดับรวมภาค)</small></span>
+    </a>
     <a class="morebtn" id="open-access" href="access.html" hidden>
       <span class="moreico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
       <span class="moretxt"><b>จัดการสิทธิ์</b><small>เปิดหน้าแยก · ติ๊กว่าใครใช้ ต้องส่ง / แผนที่ ได้ (เฉพาะเจ้าของและคนที่ได้รับสิทธิ์)</small></span>
@@ -2345,6 +2348,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     setMemSession(null);
     try { localStorage.removeItem(ELIG_KEY); localStorage.removeItem("bkk11-events"); localStorage.removeItem(ACCESS_KEY); localStorage.removeItem("ymd_places_cache"); } catch (e) {}
     ACCESS = { known: false, owner: false, features: [] };
+    $("open-admin").hidden = true;
     for (const d of document.querySelectorAll("dialog[open]")) d.close();
     showLoginForm(message);
   }
@@ -5593,8 +5597,14 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     if ((!items && (!cur || cur.dataset.tab === "items")) || (!uiOpen("maps") && cur && cur.dataset.tab === "ymd")) showTab("visits");
     refreshBadges();
   }
+  async function loadLeader() {
+    let leader = false;
+    try { leader = (await memReq("POST", "/rest/v1/rpc/is_ymd_rwp_leader", {})) === true; } catch (e) {}
+    $("open-admin").hidden = !leader || !memAuthed();
+  }
   async function loadAccess() {
     if (!memAuthed()) return;
+    loadLeader();
     try {
       const r = await memReq("POST", "/rest/v1/rpc/access_my", {});
       ACCESS = { known: true, owner: !!(r && r.owner), features: r && Array.isArray(r.features) ? r.features : [] };

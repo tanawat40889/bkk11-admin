@@ -1,0 +1,48 @@
+.badge { background: var(--danger-bg); color: var(--danger); border-radius: 999px; padding: 1px 8px; font-size: 0.78rem; margin-left: 4px; }
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+.toolbar input {
+  flex: 1; min-width: 0; font: inherit; font-size: 1rem; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text);
+}
+.acc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.toolbar select {
+  flex: 1; min-width: 0; font: inherit; font-size: 1rem; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text);
+}
+.frm { border-bottom: 1px solid var(--border); padding: 14px 0; }
+.frm p { margin: 2px 0; }
+.frm .btn-outline { margin-top: 10px; }
+.frm-note { overflow-wrap: anywhere; }
+.bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 10px 0 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+.bulk-all { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.bulk input[type="checkbox"], .frm-pick input { width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer; }
+.bulk .dim { flex: 1; min-width: 160px; margin: 0; }
+.frm-pick { display: inline-flex; align-items: center; padding: 10px; margin: -10px 0 -10px -10px; cursor: pointer; }
+#formBulkMsg { margin: 0 0 12px; border-radius: 8px; }
+.bulk-limit { flex-basis: 100%; margin: 0; }
+main.areas .toolbar { flex-wrap: wrap; }
+.toolbar select { flex-basis: 150px; }
+#formBulkWarn { color: var(--warn); font-weight: 600; }
+#formOrphanBtn { white-space: normal; }
+#formPhotoStats { flex: 1 1 100%; }
+@media (min-width: 761px) {
+  html { scroll-padding-top: calc(var(--top-h, 61px) + 160px); }
+  .controls { position: sticky; top: var(--top-h, 61px); z-index: 3; padding: 8px 0 4px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .controls .toolbar { align-items: center; margin-bottom: 8px; }
+  .toolbar select { flex: 0 1 280px; }
+  #formPhotoStats { flex: 1 1 200px; margin: 0; text-align: right; }
+  .bulk { margin: 0 0 8px; padding: 6px 12px; }
+  .bulk .dim { flex: 0 1 auto; }
+  .bulk-limit { flex: 1 1 320px; }
+  #formBulkWarn, #formBulkMsg { margin-bottom: 8px; }
+  #formList { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 12px; padding-top: 12px; }
+  #formList > p { grid-column: 1 / -1; }
+  .frm { display: flex; flex-direction: column; align-items: flex-start; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); }
+  .frm > .btn-outline { margin-top: auto; }
+  .frm > p:last-of-type { margin-bottom: 12px; }
+}
+.frm .f1050-steps li.skip { opacity: 1; text-decoration: line-through; }
+#formModal { overflow-wrap: anywhere; }
+#formModal .form-actions button.primary, #formModal .f1050-crop-actions button.primary { color: var(--brand-ink); }
+#formModal .f1050-crop-zoom input { min-height: 40px; }
+#formModal .f1050-sigbtn[aria-label="ให้เจ้าของข้อมูลเซ็น"] { display: none; }

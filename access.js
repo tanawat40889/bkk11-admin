@@ -8,7 +8,6 @@
 
   const $ = id => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  try { const savedTheme = localStorage.getItem("bkk11-theme"); if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme; } catch (e) {}
 
   const load = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (e) { return null; } };
   const save = s => { try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {} };
@@ -31,10 +30,10 @@
     })().finally(() => { refreshing = null; });
     return refreshing;
   }
-  async function rpc(fn, body) {
+  async function rest(path, init, what) {
     let s = load();
     if (!s) throw Object.assign(new Error("signed out"), { status: 401 });
-    const fetchWithToken = token => fetch(`${URL_}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: PUBLISHABLE_KEY, Authorization: "Bearer " + token, "content-type": "application/json" }, body: JSON.stringify(body || {}) });
+    const fetchWithToken = token => fetch(`${URL_}/rest/v1/${path}`, { ...init, headers: { apikey: PUBLISHABLE_KEY, Authorization: "Bearer " + token, "content-type": "application/json" } });
     let r = await fetchWithToken(s.access_token);
     if (r.status === 401) {
       s = await refresh(s);
@@ -42,23 +41,28 @@
       r = await fetchWithToken(s.access_token);
     }
     const responseText = await r.text();
-    if (!r.ok) { let detail = ""; try { detail = JSON.parse(responseText).message || ""; } catch (e) {} throw Object.assign(new Error(fn + " " + r.status), { status: r.status, detail }); }
+    if (!r.ok) { let detail = ""; try { detail = JSON.parse(responseText).message || ""; } catch (e) {} throw Object.assign(new Error(what + " " + r.status), { status: r.status, detail }); }
     return responseText ? JSON.parse(responseText) : null;
   }
+  const rpc = (fn, body) => rest("rpc/" + fn, { method: "POST", body: JSON.stringify(body || {}) }, fn);
 
   function show(view) {
     for (const id of ["loading", "login", "denied", "app"]) $(id).hidden = id !== view;
+    document.body.classList.toggle("shell", view === "app");
     $("logout").hidden = !(view === "app" || view === "denied");
     if (view !== "app") $("who").textContent = "";
   }
   function showLogin(msg) {
     show("login");
+    for (const id of ["open-forms", "open-areas", "open-access"]) $(id).hidden = true;
+    resetLinks();
     $("login-err").textContent = msg || "";
     $("login-err").hidden = !msg;
     (($("login-name").value ? $("login-code") : $("login-name"))).focus();
   }
 
-  let isOwner = false;
+  let isOwner = false, canRights = false;
+  let linksStale = true, linkSeq = 0;
   let people = [], mode = "all", query = "", faFilter = "", sortKey = "name", sortDir = 1;
   const norm = s => String(s == null ? "" : s).toLowerCase().replace(/\s+/g, "");
   const has = (p, f) => p.is_owner || (p.features || []).includes(f);
@@ -66,14 +70,6 @@
   const fmtDate = v => { if (!v) return "–"; const d = new Date(v); return isNaN(d) ? "–" : d.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit" }); };
 
   function setStatus(msg, bad) { const s = $("status"); s.textContent = msg || ""; s.classList.toggle("bad", !!bad); }
-
-  function renderStats() {
-    const countFor = f => people.filter(p => has(p, f)).length;
-    $("stats").replaceChildren(
-      ...[["ลงทะเบียนแล้ว", people.length], ["เข้าระบบได้", people.filter(canSignIn).length], ...FEATURES.map(([k, l]) => ["ใช้ " + l + " ได้", countFor(k)])].map(([label, v]) => { const d = el("div", "stat"); d.append(el("b", null, String(v)), el("span", null, label)); return d; }));
-    for (const [k] of FEATURES) $("cnt-" + k).textContent = countFor(k) + " คน";
-    $("cnt-signin").textContent = people.filter(canSignIn).length + " คน";
-  }
 
   const compareThai = (a, b) => String(a || "").localeCompare(String(b || ""), "th");
   const SORTS = {
@@ -94,6 +90,12 @@
     sel.replaceChildren(new Option("ทุกฝ่าย", ""), ...faList.map(f => new Option(f, f)));
     if (!faList.includes(faFilter)) faFilter = "";
     sel.value = faFilter;
+    renderFilterToggle();
+  }
+  function renderFilterToggle() {
+    const on = !!faFilter || mode !== "all";
+    $("filterToggle").textContent = on ? "กรองอยู่" : "ตัวกรอง";
+    $("filterToggle").classList.toggle("ghost", !on);
   }
   function renderSort() {
     for (const header of document.querySelectorAll("#tbl thead th[data-sort]")) header.setAttribute("aria-sort", header.dataset.sort === sortKey ? (sortDir === 1 ? "ascending" : "descending") : "none");
@@ -130,7 +132,9 @@
         checkboxEl.title = p.is_owner ? "เจ้าของใช้ได้ทุกอย่างเสมอ" : key === "access" && !isOwner ? "เฉพาะเจ้าของที่ติ๊กช่องนี้ได้" : key === "signin" && !canSignIn(p) ? "ถูกปลดสิทธิ์: ติ๊กเพื่อคืนสิทธิ์ (ต้องออกลิงก์ใหม่ให้เขา)" : "";
         checkboxEl.setAttribute("aria-label", `${label}: ${p.name}`);
         checkboxEl.addEventListener("change", () => toggle(p, key, checkboxEl, row));
-        labelEl.append(checkboxEl, el("span", "sr", label));
+        const state = el("span", "state");
+        state.setAttribute("aria-hidden", "true");
+        labelEl.append(checkboxEl, el("span", "sr", label), state);
         cell.append(labelEl);
         row.append(cell);
       }
@@ -138,6 +142,11 @@
     }));
     $("empty").hidden = list.length > 0;
     $("tbl").hidden = list.length === 0;
+  }
+
+  function renderRowsFromTop() {
+    renderRows();
+    for (const box of document.querySelectorAll("#paneRights .split, #paneRights .tablewrap")) box.scrollTop = 0;
   }
 
   async function toggle(p, key, checkboxEl, row) {
@@ -156,7 +165,7 @@
         if (on) p.features.push(key);
       }
       checkboxEl.checked = !!on;
-      renderStats();
+      if (key === "signin") linksStale = true;
       setStatus(key === "signin"
         ? `บันทึกแล้ว: ${p.name} · ${on ? "คืนสิทธิ์เข้าระบบ (ต้องออกลิงก์ใหม่ให้เขา)" : "ปลดสิทธิ์แล้ว ออกจากระบบทุกเครื่อง"}`
         : `บันทึกแล้ว: ${p.name} · ${LABEL[key]} ${on ? "ใช้ได้" : "ใช้ไม่ได้"}`);
@@ -189,10 +198,95 @@
       $("denied-text").textContent = e.status === 403 ? "หน้านี้เปิดได้เฉพาะเจ้าของระบบและคนที่ได้รับสิทธิ์จัดการสิทธิ์" : "โหลดรายชื่อไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง";
       return;
     }
-    renderStats();
     renderFaOptions();
     renderRows();
     loadLog();
+  }
+
+  const SEARCH_COLS = "mt_co,given_name,family_name,position_name,division_name,khet_name,tambon_name,moo_name";
+  const linkFailure = (e, otherwise) => e.status === 403 || e.status === 401 ? "ไม่มีสิทธิ์จัดการสิทธิ์เข้าระบบ" : e.detail || otherwise;
+  function linkError(text) { $("linkErr").textContent = text; $("linkErr").hidden = !text; }
+  function resetLinks() {
+    linkSeq++;
+    linksStale = true;
+    linkError("");
+    $("linkSearch").value = "";
+    $("linkTotal").textContent = "";
+    $("linkList").replaceChildren();
+  }
+
+  const asLinkRow = m => ({ mt_co: m.mt_co, name: [m.given_name, m.family_name].filter(Boolean).join(" "), po: m.position_name, fa: m.division_name, area: [m.khet_name, m.tambon_name, m.moo_name].filter(Boolean).join(" › "), link_state: null, link_at: null, link_by: null, blocked: false, blocked_at: null });
+
+  async function searchMembers(term, listed) {
+    const like = `*${term}*`;
+    const found = await rest("tokan?" + new URLSearchParams({ select: SEARCH_COLS, or: `(given_name.ilike.${like},family_name.ilike.${like})`, order: "given_name", limit: "20" }), { method: "GET" }, "search");
+    return found.map(m => listed.find(x => x.mt_co === m.mt_co) || asLinkRow(m));
+  }
+
+  async function loadLinks() {
+    const seq = ++linkSeq;
+    linksStale = false;
+    linkError("");
+    if (!$("linkList").children.length) $("linkList").replaceChildren(el("p", "loading", "กำลังโหลด…"));
+    try {
+      const term = $("linkSearch").value.replace(/[,()*%\\]/g, "").trim();
+      const listed = await rpc("access_list");
+      const rows = term ? await searchMembers(term, listed) : listed;
+      if (seq !== linkSeq) return;
+      $("linkTotal").textContent = !term && rows.length ? `คนที่มีลิงก์เข้าระบบหรือถูกปลดสิทธิ์ ${rows.length} คน` : "";
+      $("linkList").replaceChildren(...(rows.length ? rows.map(linkCard) : [el("p", "empty", term ? "ไม่พบสมาชิกที่ตรงกับคำค้น" : "ยังไม่มีใครมีลิงก์เข้าระบบ")]));
+    } catch (e) {
+      if (seq !== linkSeq) return;
+      linksStale = true;
+      $("linkTotal").textContent = "";
+      $("linkList").replaceChildren();
+      linkError(linkFailure(e, "โหลดรายการไม่สำเร็จ ลองกด ค้นหา อีกครั้ง"));
+    }
+  }
+
+  function linkCard(r) {
+    const card = el("div", "linkrow"), info = el("div", "linkinfo"), head = el("div", "linkhead");
+    head.append(el("b", "name", r.name || "-"));
+    if (r.blocked) head.append(el("span", "chip-state danger", "ถูกปลดสิทธิ์"));
+    else if (r.link_state === "active") head.append(el("span", "chip-state ok", "ลิงก์ใช้งานอยู่"));
+    else if (r.link_state === "revoked") head.append(el("span", "chip-state", "ลิงก์ถูกยกเลิก"));
+    info.append(head, el("p", "sub", [r.po, r.fa, r.area].filter(Boolean).join(" · ")));
+    if (r.link_at && !r.blocked) info.append(el("p", "sub", `ออกลิงก์ ${fmtDate(r.link_at)}${r.link_by ? " โดย " + r.link_by : ""}`));
+    if (r.blocked && r.blocked_at) info.append(el("p", "sub", "ปลดสิทธิ์เมื่อ " + fmtDate(r.blocked_at)));
+    card.append(info);
+    if (r.mt_co == null) { card.append(el("p", "err", "ข้อมูลรายการนี้ไม่ครบ จึงปลดหรือคืนสิทธิ์จากหน้านี้ไม่ได้")); return card; }
+    const button = el("button", r.blocked ? "btn ghost" : "btn danger", r.blocked ? "คืนสิทธิ์" : "ปลดสิทธิ์");
+    button.type = "button";
+    button.setAttribute("aria-label", `${button.textContent} ${r.name || ""}`);
+    button.addEventListener("click", () => setBlock(r, button, card));
+    card.append(button);
+    return card;
+  }
+
+  async function setBlock(r, button, card) {
+    const block = !r.blocked;
+    if (!confirm(block ? `ปลดสิทธิ์ ${r.name}?\nลิงก์ใช้ไม่ได้ ออกจากระบบทุกเครื่อง และเข้าไม่ได้ทุกวิธี จนกว่าจะคืนสิทธิ์` : `คืนสิทธิ์ให้ ${r.name}?\n(เขาต้องมีลิงก์ใหม่จึงจะเข้าระบบได้)`)) return;
+    button.disabled = true;
+    card.querySelector(".err")?.remove();
+    try {
+      await rpc("access_set_block", { p_mt_co: r.mt_co, p_block: block });
+    } catch (e) {
+      button.disabled = false;
+      const note = el("p", "err", linkFailure(e, "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง"));
+      note.setAttribute("role", "alert");
+      card.append(note);
+      return;
+    }
+    await loadLinks();
+    if (canRights) await loadPeople();
+  }
+
+  function selectTab(name) {
+    for (const [key, tab, pane] of [["rights", "tabRights", "paneRights"], ["links", "tabLinks", "paneLinks"]]) {
+      $(tab).setAttribute("aria-selected", String(key === name));
+      $(pane).hidden = key !== name;
+    }
+    if (name === "links" && linksStale) loadLinks();
   }
 
   async function start() {
@@ -206,17 +300,23 @@
       show("denied"); $("denied-text").textContent = "ตรวจสอบสิทธิ์ไม่ได้ ลองรีเฟรชหน้านี้อีกครั้ง"; return;
     }
     const prof = (load() || {}).profile || {};
-    if (!me || !(me.owner || (Array.isArray(me.features) && me.features.includes("access")))) {
+    const { leader, manager } = await AdminNav.resolve(fn => fn === "access_my" ? Promise.resolve(me) : rpc(fn));
+    if (!manager && !leader) {
       show("denied");
       $("who").textContent = prof.name || "";
-      $("denied-text").textContent = "บัญชีนี้ยังไม่ได้รับสิทธิ์จัดการสิทธิ์ (เปิดได้เฉพาะเจ้าของระบบและคนที่เจ้าของติ๊กให้) · ถ้าเข้าด้วยบัญชีอื่น กด ออกจากระบบ แล้วเข้าใหม่";
+      $("denied-text").textContent = "บัญชีนี้ยังไม่ได้รับสิทธิ์จัดการสิทธิ์ (เปิดได้เฉพาะเจ้าของระบบ คนที่เจ้าของติ๊กให้ และหัวหน้ายุวชนชาย ระดับรวมภาค) · ถ้าเข้าด้วยบัญชีอื่น กด ออกจากระบบ แล้วเข้าใหม่";
       return;
     }
     isOwner = !!me.owner;
+    canRights = manager;
+    resetLinks();
     show("app");
     $("who").textContent = (prof.name || "") + (isOwner ? " · เจ้าของ" : "");
-    await loadPeople();
-    rpc("is_ymd_rwp_leader").then(ok => { $("open-areas").hidden = ok !== true; }).catch(() => {});
+    $("tabs").hidden = !leader;
+    $("tabRights").hidden = !manager;
+    $("tabLinks").hidden = !leader;
+    selectTab(manager ? "rights" : "links");
+    if (manager) await loadPeople();
   }
 
   $("login-form").addEventListener("submit", async e => {
@@ -237,18 +337,46 @@
     }
   });
   $("logout").addEventListener("click", () => { clear(); showLogin(); });
+  $("tabRights").addEventListener("click", () => selectTab("rights"));
+  $("tabLinks").addEventListener("click", () => selectTab("links"));
+  $("linkForm").addEventListener("submit", e => { e.preventDefault(); document.querySelector("#paneLinks .scroll").scrollTop = 0; loadLinks(); });
+  $("linkSearch").addEventListener("input", e => { if (!e.target.value) loadLinks(); });
   $("reload").addEventListener("click", loadPeople);
-  $("q").addEventListener("input", e => { query = e.target.value; renderRows(); });
-  $("mode").addEventListener("change", e => { mode = e.target.value; renderRows(); });
-  $("fa").addEventListener("change", e => { faFilter = e.target.value; renderRows(); });
+  $("q").addEventListener("input", e => { query = e.target.value; renderRowsFromTop(); });
+  $("mode").addEventListener("change", e => { mode = e.target.value; renderFilterToggle(); renderRowsFromTop(); });
+  $("fa").addEventListener("change", e => { faFilter = e.target.value; renderFilterToggle(); renderRowsFromTop(); });
+  $("filterToggle").addEventListener("click", () => $("filterToggle").setAttribute("aria-expanded", String($("rightsBar").classList.toggle("filters-open"))));
   for (const header of document.querySelectorAll("#tbl thead th[data-sort]")) header.querySelector("button").addEventListener("click", () => {
     sortDir = sortKey === header.dataset.sort ? -sortDir : 1;
     sortKey = header.dataset.sort;
-    renderRows();
+    renderRowsFromTop();
   });
-  $("sortkey").addEventListener("change", e => { sortKey = e.target.value; renderRows(); });
-  $("sortdir").addEventListener("click", () => { sortDir = -sortDir; renderRows(); });
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !$("app").hidden) loadPeople(); });
+  $("sortkey").addEventListener("change", e => { sortKey = e.target.value; renderRowsFromTop(); });
+  $("sortdir").addEventListener("click", () => { sortDir = -sortDir; renderRowsFromTop(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || $("app").hidden) return;
+    linksStale = true;
+    if (canRights) loadPeople();
+    if (!$("paneLinks").hidden) loadLinks();
+  });
+
+  function fitHeight() {
+    const view = window.visualViewport;
+    if (view && view.scale > 1.01) return;
+    const typing = !!document.activeElement && document.activeElement.matches("input[type=search], input[type=text], input[type=password]");
+    let height = view ? view.height : innerHeight;
+    if (navigator.standalone && !typing) {
+      const long = Math.max(screen.width, screen.height), short = Math.min(screen.width, screen.height), landscape = innerWidth > innerHeight;
+      if (innerWidth === (landscape ? long : short)) height = Math.max(height, landscape ? short : long);
+    }
+    document.documentElement.style.setProperty("--app-h", Math.round(height) + "px");
+    document.body.classList.toggle("compact", typing && height < 480);
+    if (typing && document.body.classList.contains("shell")) window.scrollTo(0, 0);
+  }
+  for (const name of ["resize", "orientationchange", "pageshow"]) addEventListener(name, fitHeight);
+  if (window.visualViewport) visualViewport.addEventListener("resize", fitHeight);
+  fitHeight();
+  $("help").open = $("hist").open = matchMedia("(min-width: 1440px)").matches;
 
   start();
 })();

@@ -13,15 +13,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin-ui.css">
 <link rel="stylesheet" href="areas.css">
+<script src="admin-nav.js"></script>
 </head>
 <body>
 <header class="top">
   <div class="top-in">
     <h1>จัดการพื้นที่</h1>
     <span class="who" id="who"></span>
-    <a class="btn ghost" href="access.html">จัดการสิทธิ์</a>
-    <a class="btn ghost" href="./">Admin</a>
+    <nav class="adminnav" aria-label="เมนูแอดมิน">
+      <a id="open-forms" href="forms.html" hidden>แบบฟอร์ม</a>
+      <a id="open-areas" href="areas.html" aria-current="page" hidden>พื้นที่</a>
+      <a id="open-access" href="access.html" hidden>สิทธิ์</a>
+      <a id="open-home" href="./">Admin</a>
+    </nav>
   </div>
 </header>
 
@@ -38,12 +44,14 @@
 
     <section id="paneTree">
       <p id="summary" class="summary"></p>
-      <div class="tools">
-        <input id="search" type="search" placeholder="ค้นหาพื้นที่ เช่น พิศาล" autocomplete="off" aria-label="ค้นหาพื้นที่">
-        <button type="button" id="toggleAll" class="btn-outline"></button>
+      <div class="tree-main">
+        <div class="tools">
+          <input id="search" type="search" placeholder="ค้นหาพื้นที่ เช่น พิศาล" autocomplete="off" aria-label="ค้นหาพื้นที่">
+          <button type="button" id="toggleAll" class="btn-outline"></button>
+        </div>
+        <p id="noHit" class="dim" hidden>ไม่พบพื้นที่ที่ตรงกับคำค้น</p>
+        <div id="tree" class="tree"></div>
       </div>
-      <p id="noHit" class="dim" hidden>ไม่พบพื้นที่ที่ตรงกับคำค้น</p>
-      <div id="tree" class="tree"></div>
       <details class="help">
         <summary>อ่านก่อนแก้ไข</summary>
         <ul>
@@ -52,6 +60,7 @@
           <li>ลบได้เฉพาะพื้นที่ที่ว่างเปล่า (ไม่มีพื้นที่ย่อยและไม่มีสมาชิก)</li>
           <li>คนที่ล็อกอินค้างอยู่ ต้องเข้าสู่ระบบใหม่จึงเห็นข้อมูลถูกต้อง</li>
           <li>ทุกโปรเจกต์ (โทกัง, Dashboard, Admin) ใช้ชื่อพื้นที่จากตารางนี้ร่วมกัน</li>
+          <li>ไฟล์ Excel รอบหน้าที่ยังสะกดชื่อเดิม จะขึ้นในแท็บ "ชื่อที่ไม่ตรง" จนกว่าจะปรับสคริปต์อัปเดต</li>
         </ul>
       </details>
     </section>

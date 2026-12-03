@@ -78,7 +78,12 @@ function icon(kind) {
 }
 const fmt = n => Number(n).toLocaleString('th');
 
-function showMsg(text) { $('msg').textContent = text; $('msg').hidden = !text; }
+function showMsg(text, bad) {
+  const m = $('msg');
+  m.textContent = text;
+  m.hidden = !text;
+  m.classList.toggle('err-note', !!bad);
+}
 
 async function loadAll() {
   const [a, al, st, mm] = await Promise.all([
@@ -132,12 +137,6 @@ function renderTree() {
   const allOpen = areas.filter(a => childrenOf(a.id).length).every(a => open.has(a.id));
   $('toggleAll').textContent = allOpen ? 'ยุบทั้งหมด' : 'ขยายทั้งหมด';
   $('toggleAll').hidden = !!shown;
-  if (!shown) {
-    const addRootButton = el('button', 'link', 'เพิ่มรวมภาคใหม่');
-    addRootButton.type = 'button';
-    addRootButton.addEventListener('click', () => openSheet(null));
-    root.append(addRootButton);
-  }
 }
 
 function renderNode(a, shown) {
@@ -229,13 +228,6 @@ function textForm(label, placeholder, value, btnLabel, onSubmit) {
 function renderSheet() {
   const body = $('sheetBody');
   body.replaceChildren();
-  if (sheetId == null) {
-    $('sheetPath').textContent = '';
-    $('sheetTitle').textContent = 'เพิ่มรวมภาคใหม่';
-    $('sheetMeta').textContent = '';
-    body.append(section('ชื่อรวมภาค', textForm('ชื่อรวมภาค', 'เช่น กรุงเทพ 12', '', 'เพิ่ม', name => act(() => rpc('area_add', { p_parent: null, p_name: name }), 'เพิ่มแล้ว'))));
-    return;
-  }
   const a = byId(sheetId);
   if (!a) return;
   const memberCount = stats.get(a.id) ?? 0, kids = childrenOf(a.id), childLevel = nextLevel(a);
@@ -318,24 +310,28 @@ function renderMismatch() {
     const names = [m.rwp_name, m.phak_name, m.khet_name, m.tambon_name, m.moo_name];
     const badIndex = LEVELS.indexOf(m.bad_level);
     const card = el('div', 'mm');
-    card.append(el('p', 'mm-title', `${LEVEL_TH[m.bad_level]} "${names[badIndex]}" ยังไม่มีในโครงสร้าง`));
+    card.append(el('p', 'mm-title', `${LEVEL_TH[m.bad_level]} "${names[badIndex] ?? 'ไม่ระบุ'}" ยังไม่มีในโครงสร้าง`));
     card.append(el('p', 'dim', `${names.filter(n => n != null).join(' › ')} · สมาชิก ${fmt(m.members)} คน`));
-    const parent = badIndex === 0 ? null : areas.find(a => a.level === LEVELS[badIndex - 1] && pathOf(a).join('\u0001') === names.slice(0, badIndex).join('\u0001'));
-    if (badIndex === 0 || parent) {
+    const parent = badIndex > 0 && areas.find(a => a.level === LEVELS[badIndex - 1] && pathOf(a).join('\u0001') === names.slice(0, badIndex).join('\u0001'));
+    if (parent && names[badIndex]) {
       const actionBtn = el('button', 'btn-solid', `เพิ่ม${LEVEL_TH[m.bad_level]}นี้เข้าโครงสร้าง`);
       actionBtn.type = 'button';
+      const note = el('p', 'err-note');
+      note.setAttribute('role', 'alert');
+      note.hidden = true;
       actionBtn.addEventListener('click', async () => {
         actionBtn.disabled = true;
-        try { await rpc('area_add', { p_parent: parent ? parent.id : null, p_name: names[badIndex] }); await loadAll(); renderAll(); }
-        catch (e) { actionBtn.disabled = false; alert(e.message); }
+        note.hidden = true;
+        try { await rpc('area_add', { p_parent: parent.id, p_name: names[badIndex] }); await loadAll(); renderAll(); }
+        catch (e) { actionBtn.disabled = false; note.textContent = e.code === '42501' ? 'ไม่มีสิทธิ์จัดการพื้นที่' : e.message; note.hidden = false; }
       });
-      card.append(actionBtn);
-    } else card.append(el('p', 'dim', `ต้องเพิ่ม${LEVEL_TH[LEVELS[badIndex - 1]]}ที่อยู่ข้างบนก่อน`));
+      card.append(actionBtn, note);
+    } else card.append(el('p', 'dim', badIndex > 1 ? `ต้องเพิ่ม${LEVEL_TH[LEVELS[badIndex - 1]]}ที่อยู่ข้างบนก่อน` : 'เพิ่มชื่อนี้จากหน้านี้ไม่ได้ ตรวจการสะกดชื่อในข้อมูลสมาชิก'));
     list.append(card);
   });
 }
 
-const ACTION_TH = { add: 'เพิ่ม', rename: 'เปลี่ยนชื่อ', delete: 'ลบ', alias_add: 'เพิ่มชื่อสำรอง', alias_delete: 'ลบชื่อสำรอง' };
+const ACTION_TH = { add: 'เพิ่ม', rename: 'เปลี่ยนชื่อ', delete: 'ลบ', alias_add: 'เพิ่มชื่อสำรอง', alias_delete: 'ลบชื่อสำรอง', reorder: 'เรียงลำดับ', access_block: 'ปลดสิทธิ์', access_unblock: 'คืนสิทธิ์' };
 async function renderLog() {
   const list = $('logList');
   list.replaceChildren(el('p', 'dim', 'กำลังโหลด…'));
@@ -345,7 +341,7 @@ async function renderLog() {
     if (!rows.length) return list.append(el('p', 'dim', 'ยังไม่มีการแก้ไข'));
     rows.forEach(r => {
       const d = r.detail || {};
-      const extra = r.action === 'rename' ? ` (ชื่อเดิม "${d.from}" · สมาชิก ${d.members} คน)` : d.alias ? ` "${d.alias}"` : '';
+      const extra = r.action === 'rename' && d.from != null ? ` (ชื่อเดิม "${d.from}"${d.members == null ? '' : ` · สมาชิก ${d.members} คน`})` : d.alias ? ` "${d.alias}"` : '';
       const li = el('div', 'log');
       li.append(el('p', 'log-title', `${ACTION_TH[r.action] || r.action}${r.level ? LEVEL_TH[r.level] : ''}${extra}`),
         el('p', '', r.path || ''),
@@ -357,11 +353,8 @@ async function renderLog() {
 
 function renderAll() { renderTree(); renderMismatch(); }
 
-function applyTheme() {
-  try { const th = localStorage.getItem("bkk11-theme"); if (th === "light" || th === "dark") document.documentElement.dataset.theme = th; } catch (e) {}
-}
-
 function initUi() {
+  document.querySelector("#paneTree .help").open = matchMedia("(min-width: 1100px)").matches;
   $('search').addEventListener('input', e => { query = e.target.value; renderTree(); });
   $('toggleAll').addEventListener('click', () => {
     const parents = areas.filter(a => childrenOf(a.id).length);
@@ -386,7 +379,6 @@ function initTabs() {
 }
 
 async function init() {
-  applyTheme();
   initTabs();
   initUi();
   let s = load();
@@ -397,6 +389,7 @@ async function init() {
     if (!s) { clear(); $('signin-hint').hidden = false; return showMsg('หมดเวลาเข้าสู่ระบบ'); }
   }
   $('who').textContent = (s.profile && s.profile.name) || '';
+  AdminNav.resolve(rpc);
   try {
     try { open = new Set(JSON.parse(localStorage.getItem(OPEN_KEY)) || []); } catch (e) { open = new Set(); }
     await loadAll();
@@ -404,7 +397,7 @@ async function init() {
     if (e.status === 401) { $('signin-hint').hidden = false; return showMsg('หมดเวลาเข้าสู่ระบบ'); }
     return showMsg(e.code === '42501' || e.status === 403
       ? 'หน้านี้เปิดได้เฉพาะหัวหน้ายุวชนชาย ระดับรวมภาค'
-      : `โหลดข้อมูลไม่สำเร็จ (${e.message})`);
+      : `โหลดข้อมูลไม่สำเร็จ (${e.message})`, true);
   }
   if (!open.size) areas.filter(a => a.level === 'rwp' || a.level === 'phak').forEach(a => open.add(a.id));
   showMsg('');
