@@ -257,7 +257,8 @@ async function emailForm(id, extra) {
 
 const MAIL_FIELDS = { to: 'mailTo', cc: 'mailCc', subject: 'mailSubject', body: 'mailBody' };
 const mailValues = () => Object.fromEntries(Object.entries(MAIL_FIELDS).map(([key, id]) => [key, $(id).value]));
-const mailFill = text => text.replace(/\{(จำนวน|แบบฟอร์ม|ไฟล์แนบ)\}/g, (_, key) => ({ 'จำนวน': '1', 'แบบฟอร์ม': '1050', 'ไฟล์แนบ': '1234567.jpg' })[key]);
+const MAIL_SAMPLE = { 'จำนวน': '2', 'แบบฟอร์ม': '1020, 1050', 'รายการเอกสาร': '- แบบขอเสนอหัวหน้า 1020 จำนวน 1 ชุด\n- แบบติดต่องานทะเบียน 1050 จำนวน 1 ชุด', 'ไฟล์แนบ': 'แบบขอเสนอหัวหน้า 1020\n1234567.jpg\n\nแบบติดต่องานทะเบียน 1050\n2345678.jpg\n2345678-photo.jpg' };
+const mailFill = text => text.replace(/\{(จำนวน|แบบฟอร์ม|รายการเอกสาร|ไฟล์แนบ)\}/g, (_, key) => MAIL_SAMPLE[key]);
 let mailLoaded = false;
 
 function mailSay(text, kind) {
