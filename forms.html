@@ -53,6 +53,7 @@
           <option value="2020">แบบ 2020 (บัตรสมาชิกบำรุง)</option>
         </select>
         <button type="button" id="formReload" class="btn-outline">รีเฟรช</button>
+        <button type="button" id="mailSetBtn" class="btn-outline">ตั้งค่าอีเมล</button>
         <p id="formPhotoStats" class="dim"></p>
         <button type="button" id="formOrphanBtn" class="btn-outline" hidden></button>
       </div>
@@ -68,6 +69,34 @@
       <div id="formList"></div>
   </section>
 </main>
+
+<dialog id="mailSet" class="sheet" aria-labelledby="mailTitle">
+  <header class="sheet-head">
+    <div>
+      <h2 id="mailTitle">ตั้งค่าอีเมลส่งแบบฟอร์ม</h2>
+      <p id="mailSender" class="dim"></p>
+    </div>
+    <button type="button" id="mailClose" class="btn-outline">ปิด</button>
+  </header>
+  <p id="mailStatus" class="status" role="status" hidden></p>
+  <form id="mailForm" class="mailform" novalidate>
+    <label>ถึง<input id="mailTo" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label>สำเนาถึง (CC)<input id="mailCc" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <p class="hint">ใส่ได้หลายอีเมล คั่นด้วยเครื่องหมายจุลภาค (,)</p>
+    <label>หัวข้อ<input id="mailSubject" maxlength="200" autocomplete="off"></label>
+    <label>ข้อความ<textarea id="mailBody" rows="12" maxlength="4000"></textarea></label>
+    <p class="hint">ระบบเติมให้เอง: {จำนวน} = จำนวนชุด · {แบบฟอร์ม} = ชนิดแบบ · {ไฟล์แนบ} = ชื่อไฟล์ที่แนบ</p>
+    <details>
+      <summary>ตัวอย่างอีเมลที่จะส่ง</summary>
+      <div id="mailPreview" class="mailpreview"></div>
+    </details>
+    <div class="btn-row">
+      <button type="button" id="mailTest" class="btn-outline">บันทึก + ส่งทดสอบเข้ากล่องผู้ส่ง</button>
+      <button type="submit" id="mailSave" class="btn-solid">บันทึก</button>
+    </div>
+    <p id="mailBy" class="hint"></p>
+  </form>
+</dialog>
 
 <script src="forms-spec.js"></script>
 <script src="form1050.js"></script>

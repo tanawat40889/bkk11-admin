@@ -46,3 +46,14 @@ main.areas .toolbar { flex-wrap: wrap; }
 #formModal .form-actions button.primary, #formModal .f1050-crop-actions button.primary { color: var(--brand-ink); }
 #formModal .f1050-crop-zoom input { min-height: 40px; }
 #formModal .f1050-sigbtn[aria-label="ให้เจ้าของข้อมูลเซ็น"] { display: none; }
+.mailform { display: grid; gap: 10px; padding: 14px 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
+.mailform label { display: grid; gap: 4px; min-width: 0; font-size: .875rem; font-weight: 700; }
+.mailform input, .mailform textarea { width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; font-size: 1rem; font-weight: 400; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.mailform textarea { resize: vertical; line-height: 1.6; }
+.mailform .hint { margin: 0; }
+.mailform summary { min-height: 44px; padding: 10px 0; font-weight: 600; cursor: pointer; }
+.mailpreview { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+.mailpreview p { margin: 0; }
+.mailpreview pre { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mailform .btn-row { flex-wrap: wrap; justify-content: flex-end; }
+.mailform .btn-row button { white-space: normal; }

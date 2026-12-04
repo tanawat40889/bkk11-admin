@@ -218,12 +218,12 @@ async function bulkSend() {
       if (r.photo_path) {
         try { url = await photoLoad(r.photo_path); urls.push(url); } catch { throw new Error(`โหลดรูปถ่ายของ ${r.name_snap || r.mt_co} ไม่สำเร็จ`); }
       }
-      items.push({ id: r.id, png: await blobToB64(await renderFormPng(r.form_type || '1050', r.data, url)) });
+      items.push({ id: r.id, image: await toJpegB64(await renderFormPng(r.form_type || '1050', r.data, url)) });
     }
     say('กำลังส่งอีเมล…', 'busy');
     const d = await callFormMail({ items });
     formSel.clear();
-    say(`ส่งอีเมลเดียวรวม ${d.count} ฉบับ${d.photos ? ` (มีรูปถ่าย ${d.photos} รูป)` : ''} ไปที่ ${d.to} แล้ว`, 'ok');
+    say(`ส่งอีเมลเดียวรวม ${d.count} ฉบับ${d.photos ? ` (มีรูปถ่าย ${d.photos} รูป)` : ''} ไปที่ ${sentTo(d)} แล้ว`, 'ok');
   } catch (e) {
     say(`ไม่สำเร็จ: ${e.message}${pending.length ? ' (ฉบับที่อนุมัติไปแล้วยังคงอนุมัติอยู่ เลือกซ้ำแล้วกดส่งอีกครั้งได้)' : ''}`, 'err');
   } finally {
@@ -232,10 +232,106 @@ async function bulkSend() {
   }
 }
 
-async function emailFormPng(id, extra) {
+async function toJpegB64(blob) {
+  const img = await createImageBitmap(blob);
+  const canvas = document.createElement('canvas');
+  canvas.width = img.width;
+  canvas.height = img.height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0);
+  img.close();
+  const jpg = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.92));
+  if (!jpg) throw new Error('สร้างรูปแบบฟอร์มไม่สำเร็จ');
+  return blobToB64(jpg);
+}
+
+const sentTo = d => `${d.to}${d.cc ? ` (CC ${d.cc})` : ''}`;
+
+async function emailForm(id, extra) {
   const blob = await extra.renderPng();
   if (!blob) throw new Error('สร้างรูปแบบฟอร์มไม่สำเร็จ');
-  return callFormMail({ id, png: await blobToB64(blob) });
+  return callFormMail({ id, image: await toJpegB64(blob) });
+}
+
+const MAIL_FIELDS = { to: 'mailTo', cc: 'mailCc', subject: 'mailSubject', body: 'mailBody' };
+const mailValues = () => Object.fromEntries(Object.entries(MAIL_FIELDS).map(([key, id]) => [key, $(id).value]));
+const mailFill = text => text.replace(/\{(จำนวน|แบบฟอร์ม|ไฟล์แนบ)\}/g, (_, key) => ({ 'จำนวน': '1', 'แบบฟอร์ม': '1050', 'ไฟล์แนบ': '1234567.jpg' })[key]);
+let mailLoaded = false;
+
+function mailSay(text, kind) {
+  const status = $('mailStatus');
+  status.hidden = !text;
+  status.textContent = text || '';
+  status.className = `status ${kind || ''}`;
+}
+
+const mailBusy = busy => { $('mailSave').disabled = $('mailTest').disabled = busy || !mailLoaded; };
+
+function mailPreview() {
+  const v = mailValues();
+  $('mailPreview').replaceChildren(
+    el('p', 'dim', `ถึง: ${v.to.trim() || $('mailTo').placeholder || 'ที่อยู่เดิมของระบบ'}`),
+    ...(v.cc.trim() ? [el('p', 'dim', `CC: ${v.cc.trim()}`)] : []),
+    el('b', '', mailFill(v.subject)),
+    el('pre', '', mailFill(v.body)));
+}
+
+function mailShow(s) {
+  for (const [key, id] of Object.entries(MAIL_FIELDS)) $(id).value = s[key] || '';
+  $('mailBy').textContent = s.updated_at ? `แก้ล่าสุด ${fmtDateTime(s.updated_at)}${s.updated_by ? ' โดย ' + s.updated_by : ''}` : '';
+  mailPreview();
+}
+
+async function mailSender() {
+  const line = $('mailSender');
+  line.textContent = 'กำลังตรวจบัญชีผู้ส่ง…';
+  try {
+    const d = await callFormMail({ action: 'status' });
+    $('mailTo').placeholder = d.default_to || '';
+    line.textContent = d.ready ? `ส่งจาก ${d.from}` : 'ยังส่งอีเมลไม่ได้: ยังไม่ได้ใส่ GMAIL_USER และ GMAIL_APP_PASSWORD ที่ Supabase > Edge Functions > Secrets';
+    mailPreview();
+  } catch (e) {
+    line.textContent = `ตรวจบัญชีผู้ส่งไม่ได้: ${e.message}`;
+  }
+}
+
+async function openMailSettings() {
+  mailLoaded = false;
+  mailShow({});
+  $('mailSender').textContent = '';
+  $('mailSet').showModal();
+  mailSay('กำลังโหลด…', 'busy');
+  mailBusy(true);
+  try {
+    mailShow(await rpc('form_mail_settings_get'));
+    mailLoaded = true;
+    mailSay('');
+    mailSender();
+  } catch (e) {
+    mailSay(`โหลดการตั้งค่าไม่สำเร็จ: ${e.message}`, 'err');
+  }
+  mailBusy(false);
+}
+
+async function saveMailSettings(thenTest) {
+  if (!mailLoaded) return;
+  mailBusy(true);
+  mailSay('กำลังบันทึก…', 'busy');
+  try {
+    mailShow(await rpc('form_mail_settings_save', { p_data: mailValues() }));
+    if (thenTest) {
+      mailSay('บันทึกแล้ว กำลังส่งทดสอบ…', 'busy');
+      const d = await callFormMail({ action: 'test' });
+      mailSay(`บันทึกแล้ว และส่งทดสอบไปที่ ${d.to} แล้ว`, 'ok');
+    } else {
+      mailSay('บันทึกแล้ว', 'ok');
+    }
+  } catch (e) {
+    mailSay(e.message, 'err');
+  }
+  mailBusy(false);
 }
 
 const formState = () => JSON.stringify([...document.querySelectorAll('#form1050Page .f1050-t, #form1050Page .f1050-d, #form1050Page .f1050-c, #form1050Page .f1050-sig img')].map(e => e.matches('input') ? e.value : e.getAttribute(e.matches('img') ? 'src' : 'aria-pressed')));
@@ -267,9 +363,9 @@ async function openFormRow(r) {
   const approveAndMail = async (v, x) => {
     await save(v, x, 'approved', r.admin_note || null);
     try {
-      const d = await emailFormPng(r.id, x);
+      const d = await emailForm(r.id, x);
       await renderForms();
-      return `อนุมัติแล้ว ส่งอีเมลไปที่ ${d.to} แล้ว`;
+      return `อนุมัติแล้ว ส่งอีเมลไปที่ ${sentTo(d)} แล้ว`;
     } catch (e) {
       throw new Error(`อนุมัติแล้ว แต่ส่งอีเมลไม่สำเร็จ: ${e.message} (แก้ปัญหาแล้วกดปุ่มส่งอีเมลอีกครั้ง)`);
     }
@@ -278,7 +374,7 @@ async function openFormRow(r) {
   if (r.status === 'approved') {
     actions.push({
       label: 'ส่งอีเมลอีกครั้ง', kind: 'primary', confirm: 'ส่งอีเมลฟอร์มนี้อีกครั้ง? (จะบันทึกการแก้ไขที่ทำไว้ก่อน)',
-      run: async (v, x) => { await save(v, x, null, null); const d = await emailFormPng(r.id, x); await renderForms(); return `ส่งอีเมลไปที่ ${d.to} แล้ว`; },
+      run: async (v, x) => { await save(v, x, null, null); const d = await emailForm(r.id, x); await renderForms(); return `ส่งอีเมลไปที่ ${sentTo(d)} แล้ว`; },
     });
   } else {
     actions.push({ label: 'อนุมัติ + ส่งอีเมล', kind: 'primary', close: true, confirm: 'อนุมัติแบบฟอร์มนี้ และส่งอีเมลพร้อมไฟล์แนบ?', run: approveAndMail });
@@ -337,6 +433,11 @@ function initUi() {
   });
   $('formBulkBtn').addEventListener('click', bulkSend);
   $('formReload').addEventListener('click', renderForms);
+  $('mailSetBtn').addEventListener('click', openMailSettings);
+  $('mailClose').addEventListener('click', () => $('mailSet').close());
+  $('mailForm').addEventListener('submit', e => { e.preventDefault(); saveMailSettings(false); });
+  $('mailForm').addEventListener('input', mailPreview);
+  $('mailTest').addEventListener('click', () => saveMailSettings(true));
 }
 
 async function init() {
