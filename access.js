@@ -5,6 +5,7 @@
   const SESSION_KEY = "tokan_session_v1";
   const FEATURES = [["items", "ต้องส่ง"], ["maps", "แผนที่"], ["study", "กลุ่มการศึกษา"], ["access", "จัดการสิทธิ์"]];
   const LABEL = { ...Object.fromEntries(FEATURES), signin: "เข้าระบบ" };
+  const DEVICE_LIMIT = 3;
 
   const $ = id => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -64,6 +65,8 @@
   let isOwner = false, canRights = false;
   let linksStale = true, linkSeq = 0;
   let people = [], mode = "all", query = "", faFilter = "", sortKey = "name", sortDir = 1;
+  let devices = new Map();
+  const devicesOf = p => devices.get(p.ref) || [];
   const norm = s => String(s == null ? "" : s).toLowerCase().replace(/\s+/g, "");
   const has = (p, f) => p.is_owner || (p.features || []).includes(f);
   const canSignIn = p => p.signin !== false;
@@ -110,6 +113,7 @@
       if (faFilter && p.fa !== faFilter) return false;
       if (mode === "some" && !(p.is_owner || (p.features || []).length)) return false;
       if (mode === "none" && (p.is_owner || (p.features || []).length)) return false;
+      if (mode === "many" && devicesOf(p).length <= DEVICE_LIMIT) return false;
       return !q || norm([p.name, p.po, p.fa, p.phak, p.khet].join(" ")).includes(q);
     });
   }
@@ -123,6 +127,14 @@
       const nameCell = el("td", "nm"), name = el("span", "name", p.name || "-");
       nameCell.append(name);
       if (p.is_owner) nameCell.append(el("span", "badge", "เจ้าของ"));
+      const seen = devicesOf(p).length;
+      if (seen) {
+        const chip = el("button", seen > DEVICE_LIMIT ? "devchip many" : "devchip", `${seen} เครื่อง`);
+        chip.type = "button";
+        chip.setAttribute("aria-label", `ดูเครื่องของ ${p.name}: ${seen} เครื่อง${seen > DEVICE_LIMIT ? " เกินเกณฑ์" : ""}`);
+        chip.addEventListener("click", () => showDevices(p));
+        nameCell.append(chip);
+      }
       row.append(nameCell, el("td", "po sub", p.po || ""), el("td", "fa sub", p.fa || ""), el("td", "ar sub", [p.phak && "ภาค" + p.phak, p.khet && "เขต" + p.khet].filter(Boolean).join(" · ")), el("td", "when", fmtDate(p.last_login)));
       for (const [key, label] of [["signin", "เข้าระบบ"], ...FEATURES]) {
         const cell = el("td", "chk"), labelEl = el("label"), checkboxEl = el("input");
@@ -143,6 +155,23 @@
     }));
     $("empty").hidden = list.length > 0;
     $("tbl").hidden = list.length === 0;
+  }
+
+  const deviceName = agent => {
+    const system = /iPad/.test(agent) ? "iPad" : /iPhone/.test(agent) ? "iPhone" : /Android/.test(agent) ? "Android" : /Windows/.test(agent) ? "Windows" : /Macintosh/.test(agent) ? "Mac" : /Linux/.test(agent) ? "Linux" : "ไม่ทราบเครื่อง";
+    const browser = /Line\//.test(agent) ? "ในแอป LINE" : /FBAN|FBAV|Instagram/.test(agent) ? "ในแอปอื่น" : /Edg/.test(agent) ? "Edge" : /CriOS|Chrome\//.test(agent) ? "Chrome" : /FxiOS|Firefox\//.test(agent) ? "Firefox" : /Safari\//.test(agent) ? "Safari" : /iPhone|iPad/.test(agent) ? "ไอคอนหน้าจอโฮม" : "";
+    return [system, browser].filter(Boolean).join(" · ");
+  };
+  const fmtSeen = v => new Date(v).toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" });
+
+  function showDevices(p) {
+    $("devTitle").textContent = p.name;
+    $("devList").replaceChildren(...devicesOf(p).map(d => {
+      const item = el("li");
+      item.append(el("b", null, deviceName(d.agent)), el("span", "sub", `IP ${d.ip || "ไม่ทราบ"}`), el("span", "sub", `ใช้ล่าสุด ${fmtSeen(d.last_seen)} · ครั้งแรก ${fmtSeen(d.first_seen)}`));
+      return item;
+    }));
+    $("devDlg").showModal();
   }
 
   function renderRowsFromTop() {
@@ -192,7 +221,10 @@
   async function loadPeople() {
     setStatus("");
     try {
-      people = await rpc("access_people");
+      const [list, seen] = await Promise.all([rpc("access_people"), rpc("access_devices").catch(() => [])]);
+      people = list;
+      devices = new Map();
+      for (const d of seen || []) devices.set(d.ref, [...(devices.get(d.ref) || []), d]);
     } catch (e) {
       if (e.status === 401) return start();
       show("denied");
@@ -301,7 +333,7 @@
       show("denied"); $("denied-text").textContent = "ตรวจสอบสิทธิ์ไม่ได้ ลองรีเฟรชหน้านี้อีกครั้ง"; return;
     }
     const prof = (load() || {}).profile || {};
-    const { leader, manager } = await AdminNav.resolve(fn => fn === "access_my" ? Promise.resolve(me) : rpc(fn));
+    const { leader, manager } = await AdminNav.resolve((fn, body) => fn === "access_my" ? Promise.resolve(me) : rpc(fn, body));
     if (!manager && !leader) {
       show("denied");
       $("who").textContent = prof.name || "";
@@ -343,6 +375,7 @@
   $("linkForm").addEventListener("submit", e => { e.preventDefault(); document.querySelector("#paneLinks .scroll").scrollTop = 0; loadLinks(); });
   $("linkSearch").addEventListener("input", e => { if (!e.target.value) loadLinks(); });
   $("reload").addEventListener("click", loadPeople);
+  $("devClose").addEventListener("click", () => $("devDlg").close());
   $("q").addEventListener("input", e => { query = e.target.value; renderRowsFromTop(); });
   $("mode").addEventListener("change", e => { mode = e.target.value; renderFilterToggle(); renderRowsFromTop(); });
   $("fa").addEventListener("change", e => { faFilter = e.target.value; renderFilterToggle(); renderRowsFromTop(); });

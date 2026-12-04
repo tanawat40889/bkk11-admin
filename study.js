@@ -474,4 +474,5 @@
     if (tab !== "year") reload(true);
   });
   reload();
+  if (load()) AdminNav.seen(rpc);
 })();
