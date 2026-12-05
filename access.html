@@ -73,7 +73,7 @@
           <option value="name">เรียงตามชื่อ</option><option value="po">เรียงตามตำแหน่ง</option><option value="fa">เรียงตามฝ่าย</option>
           <option value="area">เรียงตามภาค · เขต</option><option value="when">เรียงตามเข้าใช้ล่าสุด</option>
           <option value="signin">เรียงตามเข้าระบบ</option>
-          <option value="items">เรียงตามต้องส่ง</option><option value="maps">เรียงตามแผนที่</option><option value="study">เรียงตามกลุ่มการศึกษา</option><option value="access">เรียงตามจัดการสิทธิ์</option>
+          <option value="items">เรียงตามต้องส่ง</option><option value="access">เรียงตามจัดการสิทธิ์</option><option value="maps">เรียงตามแผนที่</option><option value="study">เรียงตามกลุ่มการศึกษา</option>
         </select>
         <button type="button" class="btn ghost" id="sortdir" aria-label="สลับน้อยไปมาก / มากไปน้อย">↑</button>
       </span>
@@ -94,9 +94,9 @@
             <th scope="col" data-sort="when"><button type="button" class="sortbtn">เข้าใช้ล่าสุด</button></th>
             <th scope="col" class="chkcol" data-sort="signin"><button type="button" class="sortbtn">เข้าระบบ</button><small>ใช้บัญชีได้</small></th>
             <th scope="col" class="chkcol" data-sort="items"><button type="button" class="sortbtn">ต้องส่ง</button><small>เมนูต้องส่ง</small></th>
-            <th scope="col" class="chkcol" data-sort="maps"><button type="button" class="sortbtn">แผนที่</button><small>สมุดรายชื่อ</small></th>
-            <th scope="col" class="chkcol" data-sort="study"><button type="button" class="sortbtn">กลุ่มการศึกษา</button><small>โทรตาม</small></th>
             <th scope="col" class="chkcol" data-sort="access"><button type="button" class="sortbtn">จัดการสิทธิ์</button><small>แก้สิทธิ์คนอื่น</small></th>
+            <th scope="col" class="chkcol ymd ymdfirst" data-sort="maps"><small class="grp">ยุวชนชาย</small><button type="button" class="sortbtn">แผนที่</button><small>สมุดรายชื่อ</small></th>
+            <th scope="col" class="chkcol ymd" data-sort="study"><small class="grp">ยุวชนชาย</small><button type="button" class="sortbtn">กลุ่มการศึกษา</button><small>โทรตาม</small></th>
           </tr>
         </thead>
         <tbody id="rows"></tbody>
@@ -106,7 +106,7 @@
     <aside class="side">
     <details class="help" id="help">
       <summary>แต่ละสิทธิ์ใช้ทำอะไร</summary>
-    <p class="hint">แสดงเฉพาะคนที่ลงทะเบียนแล้ว (เคยล็อกอินเข้าระบบอย่างน้อยหนึ่งครั้ง) · ติ๊ก = ใช้ได้ · เอาติ๊กออก = ใช้ไม่ได้ · มีผลภายใน 1 นาที · เจ้าของใช้ได้ทุกอย่างเสมอ · ช่อง "จัดการสิทธิ์" (ให้คนอื่นเปิดหน้านี้ได้) เจ้าของเป็นคนติ๊กเท่านั้น</p>
+    <p class="hint">แสดงเฉพาะคนที่ลงทะเบียนแล้ว (เคยล็อกอินเข้าระบบอย่างน้อยหนึ่งครั้ง) · ติ๊ก = ใช้ได้ · เอาติ๊กออก = ใช้ไม่ได้ · มีผลภายใน 1 นาที · เจ้าของใช้ได้ทุกอย่างเสมอ · ช่อง "จัดการสิทธิ์" (ให้คนอื่นเปิดหน้านี้ได้) เจ้าของเป็นคนติ๊กเท่านั้น · "แผนที่" และ "กลุ่มการศึกษา" เป็นของยุวชนชาย ให้ได้เฉพาะฝ่ายยุวชนชาย</p>
     <p class="hint">ช่อง "เข้าระบบ": เอาติ๊กออก = ปลดสิทธิ์ ลิงก์/QR ของคนนั้นใช้ไม่ได้ ออกจากระบบทุกเครื่อง และเข้าไม่ได้ทุกวิธี (รวมพิมพ์ชื่อเอง) จนกว่าจะติ๊กคืน · ติ๊กคืนแล้วต้องออกลิงก์ใหม่ให้เขา (ที่หน้ารายละเอียดสมาชิกในโทกัง) · ปลดเจ้าของหรือตัวเองไม่ได้ · ปลดคนที่ถือสิทธิ์จัดการสิทธิ์ ต้องเป็นเจ้าของ</p>
     <p class="hint">ป้าย "เครื่อง" ใต้ชื่อ = เครื่อง/เบราว์เซอร์ที่คนนั้นเปิดเว็บ Admin ใน 30 วันล่าสุด กดดูรายละเอียดได้ · เกิน 3 เครื่องจะเป็นสีเตือน · เริ่มนับตั้งแต่ติดตั้งระบบนี้ · มือถือเครื่องเดียวอาจนับเพิ่มถ้าเปิดหลายทาง เช่น Safari, ไอคอนหน้าจอโฮม, ในแอป LINE</p>
     </details>

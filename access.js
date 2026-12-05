@@ -3,7 +3,8 @@
   const URL_ = "https://cqdzfsucpivsgznfpjxl.supabase.co";
   const PUBLISHABLE_KEY = "sb_publishable_XkUBjE3M7HUiuDv7YwsbKA_mSu0ToEc";
   const SESSION_KEY = "tokan_session_v1";
-  const FEATURES = [["items", "ต้องส่ง"], ["maps", "แผนที่"], ["study", "กลุ่มการศึกษา"], ["access", "จัดการสิทธิ์"]];
+  const FEATURES = [["items", "ต้องส่ง"], ["access", "จัดการสิทธิ์"], ["maps", "แผนที่"], ["study", "กลุ่มการศึกษา"]];
+  const YMD_ONLY = ["maps", "study"];
   const LABEL = { ...Object.fromEntries(FEATURES), signin: "เข้าระบบ" };
   const DEVICE_LIMIT = 3;
 
@@ -68,7 +69,9 @@
   let devices = new Map();
   const devicesOf = p => devices.get(p.ref) || [];
   const norm = s => String(s == null ? "" : s).toLowerCase().replace(/\s+/g, "");
-  const has = (p, f) => p.is_owner || (p.features || []).includes(f);
+  const allowed = (p, f) => p.is_owner || !YMD_ONLY.includes(f) || (p.fa || "").trim() === "ยุวชนชาย";
+  const has = (p, f) => p.is_owner || (allowed(p, f) && (p.features || []).includes(f));
+  const hasAny = p => p.is_owner || FEATURES.some(([f]) => has(p, f));
   const canSignIn = p => p.signin !== false;
   const fmtDate = v => { if (!v) return "–"; const d = new Date(v); return isNaN(d) ? "–" : d.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit" }); };
 
@@ -111,8 +114,8 @@
     const q = norm(query);
     return people.filter(p => {
       if (faFilter && p.fa !== faFilter) return false;
-      if (mode === "some" && !(p.is_owner || (p.features || []).length)) return false;
-      if (mode === "none" && (p.is_owner || (p.features || []).length)) return false;
+      if (mode === "some" && !hasAny(p)) return false;
+      if (mode === "none" && hasAny(p)) return false;
       if (mode === "many" && devicesOf(p).length <= DEVICE_LIMIT) return false;
       return !q || norm([p.name, p.po, p.fa, p.phak, p.khet].join(" ")).includes(q);
     });
@@ -141,8 +144,10 @@
         checkboxEl.type = "checkbox";
         checkboxEl.dataset.feature = key;
         checkboxEl.checked = key === "signin" ? canSignIn(p) : has(p, key);
-        checkboxEl.disabled = !!p.is_owner || (key === "access" && !isOwner);
-        checkboxEl.title = p.is_owner ? "เจ้าของใช้ได้ทุกอย่างเสมอ" : key === "access" && !isOwner ? "เฉพาะเจ้าของที่ติ๊กช่องนี้ได้" : key === "signin" && !canSignIn(p) ? "ถูกปลดสิทธิ์: ติ๊กเพื่อคืนสิทธิ์ (ต้องออกลิงก์ใหม่ให้เขา)" : "";
+        checkboxEl.disabled = locked(p, key);
+        if (YMD_ONLY.includes(key)) cell.classList.add("ymd");
+        if (!allowed(p, key)) cell.classList.add("na");
+        checkboxEl.title = p.is_owner ? "เจ้าของใช้ได้ทุกอย่างเสมอ" : !allowed(p, key) ? "เฉพาะฝ่ายยุวชนชาย" : key === "access" && !isOwner ? "เฉพาะเจ้าของที่ติ๊กช่องนี้ได้" : key === "signin" && !canSignIn(p) ? "ถูกปลดสิทธิ์: ติ๊กเพื่อคืนสิทธิ์ (ต้องออกลิงก์ใหม่ให้เขา)" : "";
         checkboxEl.setAttribute("aria-label", `${label}: ${p.name}`);
         checkboxEl.addEventListener("change", () => toggle(p, key, checkboxEl, row));
         const state = el("span", "state");
@@ -179,6 +184,8 @@
     for (const box of document.querySelectorAll("#paneRights .split, #paneRights .tablewrap")) box.scrollTop = 0;
   }
 
+  const locked = (p, key) => !!p.is_owner || (key === "access" && !isOwner) || !allowed(p, key);
+
   async function toggle(p, key, checkboxEl, row) {
     const want = checkboxEl.checked;
     checkboxEl.disabled = true;
@@ -204,7 +211,7 @@
       checkboxEl.checked = !want;
       setStatus(e.status === 403 || e.status === 401 ? "ไม่มีสิทธิ์ทำรายการนี้ (เฉพาะเจ้าของระบบ)" : e.status === 400 && e.detail ? e.detail : "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง", true);
     } finally {
-      checkboxEl.disabled = !!p.is_owner || (key === "access" && !isOwner);
+      checkboxEl.disabled = locked(p, key);
       row.classList.remove("saving");
     }
   }
