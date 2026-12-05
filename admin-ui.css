@@ -37,6 +37,10 @@ a { color: var(--brand); }
 .adminnav a:hover { background: var(--hover); border-color: var(--brand); }
 .adminnav a[aria-current="page"] { color: var(--brand-ink); background: var(--brand); border-color: var(--brand); }
 
+.top .close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -8px; color: var(--ink); border-radius: 10px; }
+.top .close:hover { background: var(--hover); }
+.top .close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; font: inherit; font-weight: 600; color: var(--brand-ink); background: var(--brand); border: 1px solid var(--brand); border-radius: 10px; cursor: pointer; text-decoration: none; }
 .btn.ghost { color: var(--brand); background: transparent; }
 .btn.danger { color: var(--bad); background: var(--bad-bg); border-color: color-mix(in srgb, var(--bad) 35%, var(--card)); }
@@ -60,8 +64,9 @@ html select:not([multiple]) { -webkit-appearance: none; appearance: none; min-he
 
 @media (max-width: 760px) {
   .top-in { padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); }
-  .adminnav { width: 100%; }
+  .top h1 { min-width: 6rem; }
+  .adminnav { width: 100%; order: 1; }
   .adminnav a { flex: 1; min-width: 0; padding: 0 4px; }
-  .adminnav:not(:has(a:not([hidden]) ~ a:not([hidden]))) { width: auto; }
+  .adminnav:not(:has(a:not([hidden]) ~ a:not([hidden]))) { width: auto; order: 0; }
   .adminnav:not(:has(a:not([hidden]) ~ a:not([hidden]))) a { padding: 0 14px; }
 }
