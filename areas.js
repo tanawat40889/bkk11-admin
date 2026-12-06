@@ -3,6 +3,7 @@
   const URL_ = "https://cqdzfsucpivsgznfpjxl.supabase.co";
   const PUBLISHABLE_KEY = "sb_publishable_XkUBjE3M7HUiuDv7YwsbKA_mSu0ToEc";
   const SESSION_KEY = "tokan_session_v1";
+  const OFFLINE = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง";
 
 const LEVELS = ['rwp', 'phak', 'khet', 'tambon', 'moo'];
 const LEVEL_TH = { rwp: 'รวมภาค', phak: 'ภาค', khet: 'เขต', tambon: 'ตำบล', moo: 'หมู่' };
@@ -30,13 +31,20 @@ function refresh(s) {
     const cur = load();
     if (cur && s && cur.refresh_token !== s.refresh_token && fresh(cur)) return cur;
     const base = cur && cur.refresh_token ? { ...s, ...cur } : s;
-    let r;
-    try { r = await fetch(`${URL_}/auth/v1/token?grant_type=refresh_token`, { method: "POST", headers: { apikey: PUBLISHABLE_KEY, "content-type": "application/json" }, body: JSON.stringify({ refresh_token: base.refresh_token }) }); } catch (e) { return null; }
-    if (!r.ok) { const again = load(); return again && fresh(again) ? again : null; }
-    const d = await r.json();
-    const next = { ...base, access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at };
-    save(next);
-    return next;
+    let r = null, d = null;
+    try {
+      r = await fetch(`${URL_}/auth/v1/token?grant_type=refresh_token`, { method: "POST", headers: { apikey: PUBLISHABLE_KEY, "content-type": "application/json" }, body: JSON.stringify({ refresh_token: base.refresh_token }) });
+      if (r.ok) d = await r.json();
+    } catch (e) {}
+    if (d && d.access_token) {
+      const next = { ...base, access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at };
+      save(next);
+      return next;
+    }
+    const again = load();
+    if (again && again.refresh_token !== base.refresh_token && fresh(again)) return again;
+    if (r && [400, 401, 403].includes(r.status)) return null;
+    throw new Error(OFFLINE);
   })().finally(() => { refreshing = null; });
   return refreshing;
 }
@@ -186,23 +194,34 @@ function setStatus(text, kind) {
 
 function openSheet(id) {
   sheetId = id;
+  $('sheetBody').replaceChildren();
   renderSheet();
   setStatus('');
   if (!$('sheet').open) $('sheet').showModal();
 }
 
-async function act(fn, okText) {
+const pending = new Set();
+let queue = Promise.resolve(), failure = '';
+function act(name, args, okText, saved) {
+  const key = name + JSON.stringify(args);
+  if (pending.has(key)) return;
+  if (!pending.size) failure = '';
+  pending.add(key);
   setStatus('กำลังบันทึก…', 'busy');
-  try {
-    await fn();
-    await loadAll();
-    renderAll();
-    if (sheetId != null && !byId(sheetId)) { $('sheet').close(); return; }
-    renderSheet();
-    setStatus(okText, 'ok');
-  } catch (e) {
-    setStatus(e.code === '42501' ? 'ไม่มีสิทธิ์จัดการพื้นที่' : e.message, 'err');
-  }
+  queue = queue.then(async () => {
+    try {
+      await rpc(name, args);
+      await loadAll();
+      renderAll();
+      if (sheetId != null && !byId(sheetId)) $('sheet').close();
+      else renderSheet(saved);
+    } catch (e) {
+      failure = e.code === '42501' ? 'ไม่มีสิทธิ์จัดการพื้นที่' : e.message;
+    }
+    pending.delete(key);
+    if (pending.size) setStatus('กำลังบันทึก…', 'busy');
+    else setStatus(failure || okText, failure ? 'err' : 'ok');
+  });
 }
 
 function section(title, ...kids) {
@@ -216,16 +235,38 @@ function textForm(label, placeholder, value, btnLabel, onSubmit) {
   const labelEl = el('label');
   labelEl.append(el('span', 'sr', label));
   const inputEl = el('input');
-  inputEl.type = 'text'; inputEl.maxLength = 100; inputEl.required = true; inputEl.autocomplete = 'off'; inputEl.placeholder = placeholder; inputEl.value = value;
+  inputEl.type = 'text'; inputEl.maxLength = 100; inputEl.required = true; inputEl.autocomplete = 'off'; inputEl.placeholder = placeholder; inputEl.defaultValue = value; inputEl.name = label;
   labelEl.append(inputEl);
   const actionBtn = el('button', 'btn-solid', btnLabel);
   actionBtn.type = 'submit';
   formEl.append(labelEl, actionBtn);
-  formEl.addEventListener('submit', e => { e.preventDefault(); onSubmit(inputEl.value.trim()); });
+  formEl.addEventListener('submit', e => {
+    e.preventDefault();
+    const typed = inputEl.value.trim();
+    onSubmit(typed, { name: label, value: typed });
+  });
   return formEl;
 }
 
-function renderSheet() {
+const sheetInputs = () => [...$('sheetBody').querySelectorAll('input')];
+function typedState(saved) {
+  return sheetInputs().map(i => {
+    const justSaved = !!saved && i.name === saved.name && i.value.trim() === saved.value;
+    const keep = i.value !== i.defaultValue && !justSaved;
+    return { name: i.name, value: i.value, keep, focus: i === document.activeElement && !justSaved };
+  });
+}
+function restoreTyped(state) {
+  sheetInputs().forEach(i => {
+    const was = state.find(x => x.name === i.name);
+    if (!was) return;
+    if (was.keep) i.value = was.value;
+    if (was.focus) i.focus();
+  });
+}
+
+function renderSheet(saved) {
+  const typed = typedState(saved);
   const body = $('sheetBody');
   body.replaceChildren();
   const a = byId(sheetId);
@@ -238,18 +279,18 @@ function renderSheet() {
   if (NO_RENAME.has(a.level)) {
     body.append(section('ชื่อ', el('p', 'dim', `ยังเปลี่ยนชื่อ${LEVEL_TH[a.level]}ไม่ได้ เพราะโปรเจกต์อื่นยังใช้ชื่อนี้อยู่`)));
   } else {
-    const formEl = textForm('ชื่อ', 'ชื่อพื้นที่', a.name, 'บันทึกชื่อ', name => {
+    const formEl = textForm('ชื่อ', 'ชื่อพื้นที่', a.name, 'บันทึกชื่อ', (name, saved) => {
       if (name === a.name) return setStatus('ชื่อเหมือนเดิม', 'err');
-      act(() => rpc('area_rename', { p_id: a.id, p_name: name }), 'เปลี่ยนชื่อแล้ว');
+      act('area_rename', { p_id: a.id, p_name: name }, 'เปลี่ยนชื่อแล้ว', saved);
     });
     body.append(section('ชื่อ', formEl, el('p', 'dim', memberCount ? `จะแก้ชื่อในข้อมูลสมาชิก ${fmt(memberCount)} คนให้ด้วย และเก็บชื่อเดิมเป็นชื่อสำรอง` : 'ยังไม่มีสมาชิกในพื้นที่นี้')));
   }
 
   if (childLevel) {
     body.append(section(`เพิ่ม${LEVEL_TH[childLevel]}ใน ${a.name}`,
-      textForm(`ชื่อ${LEVEL_TH[childLevel]}ใหม่`, `ชื่อ${LEVEL_TH[childLevel]}ใหม่`, '', 'เพิ่ม', name => {
+      textForm(`ชื่อ${LEVEL_TH[childLevel]}ใหม่`, `ชื่อ${LEVEL_TH[childLevel]}ใหม่`, '', 'เพิ่ม', (name, saved) => {
         open.add(a.id);
-        act(() => rpc('area_add', { p_parent: a.id, p_name: name }), `เพิ่ม${LEVEL_TH[childLevel]} "${name}" แล้ว`);
+        act('area_add', { p_parent: a.id, p_name: name }, `เพิ่ม${LEVEL_TH[childLevel]} "${name}" แล้ว`, saved);
       })));
   }
 
@@ -261,14 +302,14 @@ function renderSheet() {
     removeButton.type = 'button';
     removeButton.setAttribute('aria-label', `ลบชื่อสำรอง ${x.alias}`);
     removeButton.append(icon('x'));
-    removeButton.addEventListener('click', () => act(() => rpc('area_alias_delete', { p_alias_id: x.id }), 'ลบชื่อสำรองแล้ว'));
+    removeButton.addEventListener('click', () => act('area_alias_delete', { p_alias_id: x.id }, 'ลบชื่อสำรองแล้ว'));
     aliasChip.append(removeButton);
     chips.append(aliasChip);
   });
   body.append(section('ชื่อสำรอง',
     el('p', 'dim', 'ชื่อที่โปรเจกต์หรือไฟล์อื่นสะกดต่างออกไป ระบบจะรู้ว่าเป็นพื้นที่เดียวกัน'),
     aliasItems.length ? chips : el('p', 'dim', 'ยังไม่มี'),
-    textForm('ชื่อสำรองใหม่', 'เพิ่มชื่อสำรอง', '', 'เพิ่ม', alias => act(() => rpc('area_alias_add', { p_id: a.id, p_alias: alias }), 'เพิ่มชื่อสำรองแล้ว'))));
+    textForm('ชื่อสำรองใหม่', 'เพิ่มชื่อสำรอง', '', 'เพิ่ม', (alias, saved) => act('area_alias_add', { p_id: a.id, p_alias: alias }, 'เพิ่มชื่อสำรองแล้ว', saved))));
 
   const sibs = areas.filter(x => (x.parent_id ?? 0) === (a.parent_id ?? 0));
   if (sibs.length > 1) {
@@ -276,7 +317,7 @@ function renderSheet() {
     const go = d => {
       const ids = sibs.map(x => x.id);
       [ids[i], ids[i + d]] = [ids[i + d], ids[i]];
-      act(() => rpc('area_reorder', { p_ids: ids }), 'จัดลำดับแล้ว');
+      act('area_reorder', { p_ids: ids }, 'จัดลำดับแล้ว');
     };
     const moveUpButton = el('button', 'btn-outline', 'เลื่อนขึ้น'), down = el('button', 'btn-outline', 'เลื่อนลง');
     moveUpButton.type = down.type = 'button';
@@ -294,9 +335,10 @@ function renderSheet() {
   deleteButton.disabled = !!blockReason;
   deleteButton.addEventListener('click', () => {
     if (!confirm(`ลบ${LEVEL_TH[a.level]} "${a.name}" ?`)) return;
-    act(() => rpc('area_delete', { p_id: a.id }), 'ลบแล้ว');
+    act('area_delete', { p_id: a.id }, 'ลบแล้ว');
   });
   body.append(section('ลบ', deleteButton, blockReason ? el('p', 'dim', blockReason) : el('p', 'dim', 'ลบแล้วย้อนกลับไม่ได้')));
+  restoreTyped(typed);
 }
 
 function renderMismatch() {
@@ -364,7 +406,10 @@ function initUi() {
     renderTree();
   });
   $('sheetClose').addEventListener('click', () => $('sheet').close());
-  $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').close(); });
+  let pressedBackdrop = false;
+  const sheetEdited = () => [...$('sheet').querySelectorAll('input')].some(i => i.value !== i.defaultValue);
+  $('sheet').addEventListener('pointerdown', e => { pressedBackdrop = e.target === $('sheet'); });
+  $('sheet').addEventListener('click', e => { if (pressedBackdrop && e.target === $('sheet') && !sheetEdited()) $('sheet').close(); });
   $('sheet').addEventListener('close', () => { sheetId = null; });
 }
 
@@ -378,14 +423,20 @@ function initTabs() {
   }));
 }
 
-async function init() {
-  initTabs();
-  initUi();
+function failed(text) {
+  showMsg(text, true);
+  $('retry').hidden = false;
+}
+
+async function start() {
+  $('retry').hidden = true;
+  $('signin-hint').hidden = true;
+  showMsg('กำลังโหลด…');
   let s = load();
   const until = s && s.profile && s.profile.session_until;
   if (!s || (until && Date.now() >= Date.parse(until))) { $('signin-hint').hidden = false; return showMsg('ยังไม่ได้เข้าสู่ระบบ'); }
   if (!fresh(s)) {
-    s = await refresh(s);
+    try { s = await refresh(s); } catch (e) { return failed(e.message); }
     if (!s) { clear(); $('signin-hint').hidden = false; return showMsg('หมดเวลาเข้าสู่ระบบ'); }
   }
   $('who').textContent = (s.profile && s.profile.name) || '';
@@ -395,9 +446,8 @@ async function init() {
     await loadAll();
   } catch (e) {
     if (e.status === 401) { $('signin-hint').hidden = false; return showMsg('หมดเวลาเข้าสู่ระบบ'); }
-    return showMsg(e.code === '42501' || e.status === 403
-      ? 'หน้านี้เปิดได้เฉพาะหัวหน้ายุวชนชาย ระดับรวมภาค'
-      : `โหลดข้อมูลไม่สำเร็จ (${e.message})`, true);
+    if (e.code === '42501' || e.status === 403) return showMsg('หน้านี้เปิดได้เฉพาะหัวหน้ายุวชนชาย ระดับรวมภาค');
+    return failed(e.status === undefined ? OFFLINE : `โหลดข้อมูลไม่สำเร็จ (${e.message})`);
   }
   if (!open.size) areas.filter(a => a.level === 'rwp' || a.level === 'phak').forEach(a => open.add(a.id));
   showMsg('');
@@ -405,5 +455,8 @@ async function init() {
   renderAll();
 }
 
-init();
+initTabs();
+initUi();
+$('retry').addEventListener('click', start);
+start();
 })();

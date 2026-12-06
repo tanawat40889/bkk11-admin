@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RnMANDlNRl80wU2EhQKhppXnF9QUWF2fffA/SqIpS3U=' 'sha256-wzPdhiyX1IlGiSPEu+EuVYqs5skFUndoHFXLnLfd/JQ=' 'sha256-gZtDg5/oTUwwUDVDHdZIBshdrm4NqehLJ9lFB0/PJ0g='; style-src 'self' https://fonts.googleapis.com 'sha256-CWIp5E6Zkj35tHa7fZg1mcb9pe8SrSpoO7DzKuzc7S4='; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cqdzfsucpivsgznfpjxl.supabase.co https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RnMANDlNRl80wU2EhQKhppXnF9QUWF2fffA/SqIpS3U=' 'sha256-wzPdhiyX1IlGiSPEu+EuVYqs5skFUndoHFXLnLfd/JQ=' 'sha256-1t+xMkTK0M7PwwE/0F231VNAwakNhN2oe6DVKeMGbBM='; style-src 'self' https://fonts.googleapis.com 'sha256-lXqfOiC+Fhwv35IhWcFhhSmijp0mxIKq/ltHh6yMwzQ='; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cqdzfsucpivsgznfpjxl.supabase.co https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151d2e" media="(prefers-color-scheme: dark)">
@@ -274,6 +274,17 @@ dialog.full { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh
 .swact .sw-del { background: #dc2626; }
 .swbody { position: relative; background: var(--card); transition: transform .2s ease; touch-action: pan-y; }
 .swbody.drag { transition: none; }
+.swkey { position: absolute; top: 50%; right: 2px; display: grid; place-items: center; width: 40px; height: 40px; margin-top: -20px; padding: 0; color: var(--mute); background: inherit; border: 0; border-radius: 10px; cursor: pointer; clip-path: inset(50%); }
+.swkey .ico { width: 20px; height: 20px; }
+.swkey:focus-visible { clip-path: none; outline-offset: -2px; }
+.swipe .swbody:has(> .swkey:focus-visible) { padding-right: 44px; }
+.mrow.swipe .swbody:has(> .swkey:focus-visible) .minner { padding-right: 4px; }
+@media (hover: hover) {
+  .swipe .swbody { padding-right: 44px; }
+  .mrow.swipe .minner { padding-right: 4px; }
+  .swkey { clip-path: none; }
+  .swkey:hover { color: var(--ink); }
+}
 .ybar { position: sticky; top: var(--hdr-h); z-index: 4; display: flex; align-items: center; gap: 8px; margin: 0 calc(-1 * max(16px, var(--sal))) 0; padding: 10px max(16px, var(--sar)) 10px max(16px, var(--sal)); background: var(--bg); }
 .ybar .field { flex: 1; min-width: 0; margin: 0; }
 .ytog { display: flex; flex: none; padding: 3px; gap: 2px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
@@ -704,7 +715,7 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 .mlabel { display: block; margin: 4px 0; font-size: .8125rem; color: var(--mute); }
 .mjson .hint { margin: 8px 0; font-size: .8125rem; color: var(--mute); }
 #push-devices { padding-left: 18px; margin-top: 8px; }
-.field, .form input, .form select, .form textarea, .mjson textarea {
+.field, .form input, .form select, .form textarea, .mjson textarea, .mjson select {
   width: 100%;
   font: inherit;
   font-size: 16px;
@@ -714,7 +725,7 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
   border-radius: 10px;
   padding: 10px 12px;
 }
-.form textarea, .mjson textarea { min-height: 120px; resize: vertical; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+.form textarea, .mjson textarea { min-height: 120px; resize: vertical; font-family: ui-monospace, Menlo, monospace; font-size: 16px; }
 .form textarea.plain { font-family: inherit; font-size: 16px; }
 dialog {
   margin: auto;
@@ -738,6 +749,9 @@ dialog > .form > .btns:last-child { position: sticky; bottom: 0; z-index: 2; mar
 .form label { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 4px; font-size: .8125rem; color: var(--mute); }
 .form .hint { margin-top: 2px; font-size: .75rem; line-height: 1.5; color: var(--mute); }
 #rn-msg, #ph-msg { min-height: 112px; }
+#sform .btns { flex-wrap: wrap; row-gap: 8px; }
+#sf-err { flex: 0 0 100%; margin: 0; }
+#sf-err:empty { display: none; }
 .frow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .form input[type="date"], .form input[type="time"] { min-width: 0; max-width: 100%; min-height: 46px; -webkit-appearance: none; appearance: none; }
 .months { display: grid; gap: 14px; margin-top: 0; list-style: none; padding: 0; }
@@ -755,6 +769,7 @@ dialog > .form > .btns:last-child { position: sticky; bottom: 0; z-index: 2; mar
 .mrow.next { border-color: var(--brand); }
 .mbody .meta { margin-top: 4px; }
 .mbody .meta + .meta { margin-top: 2px; }
+.mbody .until span { display: inline-block; }
 .mbody .btns { margin-top: 10px; gap: 8px; }
 .mrow.none .mtitle { color: var(--mute); }
 .mbody { flex: 1; min-width: 0; }
@@ -799,6 +814,32 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
   box-shadow: 0 6px 20px rgb(0 0 0 / .25);
 }
 .sr { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+#ysub-people-p { padding-bottom: 104px; }
+#ysub-notes-p, #ysub-venues-p, #panel-schedule { padding-bottom: 40px; }
+#theme-seg button { padding-left: 4px; padding-right: 4px; }
+@media (max-width: 519px) {
+  .subtabs { gap: 4px; }
+  .subtab { position: relative; padding: 0 6px; font-size: .8125rem; }
+  .subtab .bdg { position: absolute; top: -6px; right: -2px; left: auto; }
+}
+@media (max-width: 359px) {
+  .subtabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #sform .frow { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 375px) and (max-width: 430px) {
+  #rooms .mside { flex-direction: column; align-items: flex-end; gap: 0; }
+}
+@media (max-width: 374px) {
+  .mrow:not(.swipe), .mrow .minner { flex-wrap: wrap; }
+  .mrow .mbody { flex-basis: calc(100% - 56px); }
+  .mrow .mside { margin-left: auto; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 999px) {
+  #panel-schedule { padding-right: 68px; }
+  .sstick { position: static; }
+  .sgroup, .smonth { scroll-margin-top: calc(var(--hdr-h) + 6px); }
+}
 
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 @media (hover: hover) {
@@ -845,7 +886,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
   .scal .vcell { min-height: 56px; }
   .sgroup, .smonth { scroll-margin-top: calc(var(--hdr-h) + 20px); }
   .sgroup:first-child, .smonth:first-child { margin-top: 0; }
-  #panel-visits .vright { min-width: 0; }
+  #panel-visits .vright, #panel-schedule .sright { min-width: 0; }
   #panel-visits .vright .vtop { margin-top: 0; }
   .fab { right: max(28px, var(--sar)); }
 }
@@ -1073,6 +1114,10 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       <button type="button" class="subtab" role="tab" id="subtab-photos" data-sub="photos" aria-controls="sub-photos" aria-selected="false" tabindex="-1">รูป 4 ฝ่าย<span class="bdg" hidden></span></button>
       <button type="button" class="subtab" role="tab" id="subtab-monthly" data-sub="monthly" aria-controls="sub-monthly" aria-selected="false" tabindex="-1">ประจำเดือน<span class="bdg" hidden></span></button>
     </div>
+    <div class="ask" id="sync-warn" role="status" hidden>
+      <span>ยังไม่ได้ซิงก์ ข้อมูลที่แก้เก็บอยู่ในเครื่องนี้</span>
+      <button type="button" id="sync-retry">ลองอีกครั้ง</button>
+    </div>
     <div class="subpanel" id="sub-items" role="tabpanel" aria-labelledby="subtab-items">
       <div class="ask" id="badge-ask" hidden>
         <span id="badge-msg"></span>
@@ -1156,12 +1201,12 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     <div class="subpanel" id="ysub-notes-p" role="tabpanel" aria-labelledby="ysub-notes" hidden>
       <button type="button" class="fab" id="yn-open" aria-label="เพิ่มสถานที่" title="เพิ่มสถานที่"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <ul class="list" id="yn-list"></ul>
-      <p class="empty" id="yn-empty" hidden>ยังไม่มีสถานที่ที่บันทึกไว้ ลองเพิ่มด้านบนได้เลย</p>
+      <p class="empty" id="yn-empty" hidden>ยังไม่มีสถานที่ที่บันทึกไว้ กดปุ่ม + เพื่อเพิ่ม</p>
     </div>
     <div class="subpanel" id="ysub-venues-p" role="tabpanel" aria-labelledby="ysub-venues" hidden>
       <button type="button" class="fab" id="vm-open" aria-label="เพิ่มสถานที่ประชุม" title="เพิ่มสถานที่ประชุม"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <ul class="list" id="vm-list"></ul>
-      <p class="empty" id="vm-empty" hidden>ยังไม่มีสถานที่ประชุมที่บันทึกไว้ ลองเพิ่มด้านบนได้เลย</p>
+      <p class="empty" id="vm-empty" hidden>ยังไม่มีสถานที่ประชุมที่บันทึกไว้ กดปุ่ม + เพื่อเพิ่ม</p>
     </div>
   </section>
   <section id="panel-visits" role="tabpanel" aria-labelledby="tab-visits" hidden>
@@ -1200,8 +1245,11 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       <div class="vlegend"><span><i class="vdot ymd"></i>ยุวชนชาย</span><span><i class="vdot all"></i>ทุกฝ่าย / 4 ฝ่าย</span><button type="button" class="addcal addmonth" id="s-addmonth"></button></div>
       <button type="button" class="stog" id="s-tog" aria-label="ขยายปฏิทิน" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="t-open">ดูปฏิทินทั้งเดือน</span><span class="t-fold">ย่อปฏิทิน</span></button>
     </div>
+    <div class="sright">
     <div class="toprow"><p class="pinfo"><svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7.5 2 7.5H4S6 15 6 9zM10 20a2 2 0 0 0 4 0"/></svg><span id="info-schedule"></span></p></div>
+    <p class="warnline" id="s-error" hidden></p>
     <ul class="list" id="s-list"></ul>
+    </div>
     <button type="button" class="fab" id="s-add" aria-label="เพิ่มรายการ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   </section>
 </main>
@@ -1577,8 +1625,8 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       <input id="sf-who" type="text" list="sf-who-list" autocomplete="off" maxlength="40">
       <datalist id="sf-who-list"><option value="ยุวชนชาย"><option value="ผช+ยช"><option value="4 ฝ่าย"><option value="ทุกฝ่าย"><option value="มิไรบุ ช.ญ."></datalist>
     </label>
-    <p class="warnline" id="sf-err"></p>
     <div class="btns">
+      <p class="warnline" id="sf-err" role="alert"></p>
       <button type="button" class="btn danger" id="sf-del">ลบ</button>
       <button type="button" class="btn ghost" id="sf-cancel">ยกเลิก</button>
       <button type="button" class="btn" id="sf-save">บันทึก</button>
@@ -1677,7 +1725,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
         </label>
       </div>
       <p class="hint">เช่น อาทิตย์ ที่ 3 = ส่งก่อนสนทนาธรรมสุดสัปดาห์ที่ 4 ใช้ {เดือนนี้} ในข้อความ กดปุ่ม "คัดลอกข้อความ" ที่การ์ดในแท็บรูป 4 ฝ่าย ข้อความและวันนี้ซิงก์ข้ามเครื่อง</p>
-      <textarea id="upload-tpl-text" class="plain" rows="14" spellcheck="false"></textarea>
+      <textarea id="upload-tpl-text" class="plain" rows="14" spellcheck="false" aria-label="ข้อความแจ้งอัพโหลดรูป 4 ฝ่าย"></textarea>
       <div class="btns">
         <button type="button" class="btn ghost" id="upload-tpl-reset">คืนค่าเริ่มต้น</button>
       </div>
@@ -1685,7 +1733,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     <details class="mjson" id="photos-tpl">
       <summary>ข้อความติดตามรูปสนทนาธรรม 4 ฝ่าย (แก้ไขได้)</summary>
       <p class="hint">ใช้ {เดือนนี้} {เดือนหน้า} {รายชื่อตำบลที่ยังส่งไม่ครบ} กดปุ่ม "คัดลอกข้อความ" ที่การ์ดรูปในหน้าแรกเพื่อเอาไปใช้ ข้อความนี้ซิงก์ข้ามเครื่อง</p>
-      <textarea id="photos-tpl-text" class="plain" rows="14" spellcheck="false"></textarea>
+      <textarea id="photos-tpl-text" class="plain" rows="14" spellcheck="false" aria-label="ข้อความติดตามรูปสนทนาธรรม 4 ฝ่าย"></textarea>
       <div class="btns">
         <button type="button" class="btn ghost" id="photos-tpl-reset">คืนค่าเริ่มต้น</button>
       </div>
@@ -1693,7 +1741,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     <details class="mjson" id="rooms-tpl">
       <summary>ข้อความยืนยันผู้เข้าร่วม (แก้ไขได้)</summary>
       <p class="hint">ใช้ {วันที่จัดและเวลา} {วัน} {รวม} และชื่อภาค เช่น {บางบอน} {บางขุนเทียน} แทนข้อมูลของแต่ละรอบ กดปุ่ม "คัดลอกข้อความ" ที่แต่ละรอบเพื่อเอาไปใช้ ข้อความนี้ซิงก์ข้ามเครื่อง</p>
-      <textarea id="rooms-tpl-text" class="plain" rows="14" spellcheck="false"></textarea>
+      <textarea id="rooms-tpl-text" class="plain" rows="14" spellcheck="false" aria-label="ข้อความยืนยันผู้เข้าร่วม"></textarea>
       <div class="btns">
         <button type="button" class="btn ghost" id="rooms-tpl-reset">คืนค่าเริ่มต้น</button>
       </div>
@@ -1794,10 +1842,26 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     if (text != null) n.textContent = text;
     return n;
   };
+  function backdropClose(dlg, clean = () => true) {
+    let pressedBackdrop = false;
+    dlg.addEventListener("pointerdown", e => { pressedBackdrop = e.target === dlg; });
+    dlg.addEventListener("click", e => { if (pressedBackdrop && e.target === dlg && clean()) dlg.close(); });
+  }
+  function showError(id, message, retry) {
+    const box = $(id);
+    box.textContent = message || "";
+    box.hidden = !message;
+    if (!message || !retry) return;
+    const again = el("button", "btn ghost sm", "ลองอีกครั้ง");
+    again.type = "button";
+    again.onclick = () => retry();
+    box.append(" ", again);
+  }
   const ICON = {
     cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
     pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
-    share: '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>'
+    share: '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+    dots: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'
   };
   const icoHtml = name => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + ICON[name] + '</svg>';
   const withIco = (name, text, tag = "span", cls = "") => {
@@ -2355,6 +2419,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     $("open-admin").hidden = true;
     $("open-study").hidden = true;
     $("open-access").hidden = true;
+    $("sync-warn").hidden = true;
     for (const d of document.querySelectorAll("dialog[open]")) d.close();
     showLoginForm(message);
   }
@@ -2365,6 +2430,8 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     } catch (e) { return {}; }
   }
   let refreshing = null;
+  const OFFLINE = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง";
+  const REFRESH_REJECTED = [400, 401, 403];
   const sessionFresh = x => !!(x && x.access_token && x.expires_at && x.expires_at * 1000 > Date.now() + 60000);
   function refreshMember(s) {
     if (refreshing) return refreshing;
@@ -2372,19 +2439,24 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       const cur = memSession();
       if (cur && s && cur.refresh_token !== s.refresh_token && sessionFresh(cur)) return cur;
       const base = cur && cur.refresh_token ? { ...s, ...cur } : s;
-      const r = await fetch(SUPA_URL + "/auth/v1/token?grant_type=refresh_token", {
-        method: "POST",
-        headers: { apikey: SUPA_KEY, "content-type": "application/json" },
-        body: JSON.stringify({ refresh_token: base.refresh_token })
-      });
-      if (!r.ok) {
-        const again = memSession();
-        return again && again.refresh_token !== base.refresh_token && sessionFresh(again) ? again : null;
+      let r = null, d = null;
+      try {
+        r = await fetch(SUPA_URL + "/auth/v1/token?grant_type=refresh_token", {
+          method: "POST",
+          headers: { apikey: SUPA_KEY, "content-type": "application/json" },
+          body: JSON.stringify({ refresh_token: base.refresh_token })
+        });
+        if (r.ok) d = await r.json();
+      } catch (e) {}
+      if (d && d.access_token) {
+        const next = { ...base, access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at };
+        setMemSession(next);
+        return next;
       }
-      const d = await r.json();
-      const next = { ...base, access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at };
-      setMemSession(next);
-      return next;
+      const again = memSession();
+      if (again && again.refresh_token !== base.refresh_token && sessionFresh(again)) return again;
+      if (r && REFRESH_REJECTED.includes(r.status)) return null;
+      throw new Error(OFFLINE);
     })().finally(() => { refreshing = null; });
     return refreshing;
   }
@@ -2413,9 +2485,9 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     if (!s || !s.access_token) return new Response(JSON.stringify({ error: "signed out" }), { status: 401 });
     let res = await call(s.access_token);
     if (res.status === 401) {
-      const n = await refreshMember(s).catch(() => undefined);
-      if (n === null) { requireLogin("หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่"); return res; }
-      if (n) res = await call(n.access_token);
+      const n = await refreshMember(s);
+      if (!n) { requireLogin("หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่"); return res; }
+      res = await call(n.access_token);
     }
     return res;
   }
@@ -2472,7 +2544,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       BKKLoader.hide();
     }
   };
-  $("acct-logout").onclick = () => requireLogin();
+  $("acct-logout").onclick = () => { if (confirm("ออกจากระบบ?")) requireLogin(); };
   $("mlogin-logout").onclick = () => requireLogin();
   $("mlogin-retry").onclick = () => gateStart();
   async function gateStart() {
@@ -2513,9 +2585,10 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     clearTimeout(syncTimer);
     syncTimer = setTimeout(syncNow, 1500);
   }
+  const syncWarning = show => { $("sync-warn").hidden = !show; };
   async function syncNow() {
-    if (!memAuthed()) { setSyncStatus("ยังไม่ได้ล็อกอิน", true); return { ok: false, message: "ยังไม่ได้ล็อกอิน" }; }
-    if (ACCESS.known && !canUse("items")) { setSyncStatus("บัญชีนี้ยังไม่ได้รับสิทธิ์ใช้ฟีเจอร์ต้องส่ง", true); return { ok: false, message: "ไม่มีสิทธิ์" }; }
+    if (!memAuthed()) { syncWarning(false); setSyncStatus("ยังไม่ได้ล็อกอิน", true); return { ok: false, message: "ยังไม่ได้ล็อกอิน" }; }
+    if (ACCESS.known && !canUse("items")) { syncWarning(false); setSyncStatus("บัญชีนี้ยังไม่ได้รับสิทธิ์ใช้ฟีเจอร์ต้องส่ง", true); return { ok: false, message: "ไม่มีสิทธิ์" }; }
     if (syncing) { syncDirty = true; return { ok: false, message: "กำลังซิงก์อยู่ รอสักครู่แล้วลองอีกครั้ง" }; }
     syncing = true;
     syncDirty = false;
@@ -2535,10 +2608,12 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       persistLocal();
       refreshAll();
       setSyncStatus("ซิงก์แล้ว " + new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }));
+      syncWarning(false);
       return { ok: true };
     } catch (e) {
       const message = e instanceof TypeError ? "เชื่อมต่อไม่ได้ (ออฟไลน์?)" : e.message;
       setSyncStatus("ซิงก์ไม่สำเร็จ: " + message, true);
+      syncWarning(memAuthed());
       return { ok: false, message };
     } finally {
       syncing = false;
@@ -2687,6 +2762,35 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
   store = loadStore();
   adoptStore();
 
+  const expanded = new Set();
+  function expander(head, body, key) {
+    const show = open => {
+      head.setAttribute("aria-expanded", String(open));
+      body.hidden = !open;
+    };
+    show(expanded.has(key));
+    head.onclick = () => {
+      const open = head.getAttribute("aria-expanded") !== "true";
+      if (open) expanded.add(key); else expanded.delete(key);
+      show(open);
+    };
+  }
+  function focusMark() {
+    const active = document.activeElement, card = active && active.closest("[data-card]");
+    return card && active.dataset.k ? { card: card.dataset.card, k: active.dataset.k } : null;
+  }
+  function refocus(mark) {
+    if (!mark || document.activeElement !== document.body) return;
+    const card = [...document.querySelectorAll("[data-card]")].find(c => c.dataset.card === mark.card);
+    let target = card && [...card.querySelectorAll("[data-k]")].find(x => x.dataset.k === mark.k);
+    if (!target) return;
+    const closed = target.closest("details:not([open])");
+    if (closed) {
+      if (mark.k.startsWith("otick:")) closed.open = true;
+      else target = closed.querySelector("summary");
+    }
+    target.focus({ preventScroll: true });
+  }
   function itemCard(it, t) {
     const d = parse(it.due);
     const n = d ? diff(d, t) : null;
@@ -2695,8 +2799,10 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     const c = el("li", "card" + (isDone ? " done" : n != null && n < 0 ? " past" : ""));
     c.style.setProperty("--lc", LEVEL_COLOR[it.level] || "var(--brand)");
 
+    c.dataset.card = key;
     const tick = el("button", "tick" + (isDone ? " on" : ""));
     tick.type = "button";
+    tick.dataset.k = "tick";
     tick.setAttribute("aria-pressed", String(isDone));
     tick.setAttribute("aria-label", isDone ? "ยกเลิกทำแล้ว" : "ทำเครื่องหมายว่าทำแล้ว");
     tick.onclick = () => {
@@ -2707,6 +2813,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
 
     const head = el("button", "chead");
     head.type = "button";
+    head.dataset.k = "head";
     const main = el("div", "cmain");
     main.append(el("div", "ctitle", it.title || ""));
     const meta = el("div", "meta");
@@ -2733,6 +2840,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       a.href = url;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
+      a.dataset.k = "link";
       p.append(a);
       body.append(p);
     }
@@ -2741,24 +2849,20 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       body.append(el("div", "promo", msgOf(key)));
       const buttonRow = el("div", "btns");
       buttonRow.append(...msgCopy(key));
+      buttonRow.querySelectorAll("button").forEach((b, i) => { b.dataset.k = "msg" + i; });
       body.append(buttonRow);
     }
     if (d && n >= 0 && !isDone) {
       const b = el("button", "cal", "เพิ่มในปฏิทิน · เตือนก่อน 7 วัน");
       b.type = "button";
+      b.dataset.k = "cal";
       b.onclick = () => itemToCalendar(it, d);
       body.append(b);
     }
 
-    body.hidden = true;
-    if (body.childNodes.length) {
-      head.setAttribute("aria-expanded", "false");
-      head.onclick = () => {
-        const open = head.getAttribute("aria-expanded") !== "true";
-        head.setAttribute("aria-expanded", String(open));
-        body.hidden = !open;
-      };
-    } else {
+    if (body.childNodes.length) expander(head, body, key);
+    else {
+      body.hidden = true;
       head.disabled = true;
     }
     const top = el("div", "ctop");
@@ -3215,7 +3319,14 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       const key = roomKey(x.r.key), isDone = done.has(key);
       const actions = roomActions(x);
       const [px, pk] = pillOf(diff(roomDeadlineOf(x.r, store.roomDates), t), finished);
+      const until = finished ? null : roomDeadlineOf(x.r, store.roomDates);
       const li = mrow(finished ? "later done" : i === 0 ? "next" : "later", "", fmt(x.d), meta(x), px, pk, actions.extra, actions.side);
+      if (until) {
+        const info = li.querySelector(".mbody .meta"), line = el("div", "meta until", "นับถึง ");
+        line.append(el("span", null, fmt(until)));
+        info.after(line);
+        if (!info.textContent) info.remove();
+      }
       const tick = el("button", "otick" + (isDone ? " on" : ""));
       tick.type = "button";
       tick.setAttribute("aria-pressed", String(isDone));
@@ -3303,6 +3414,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
   }
 
   function render(data) {
+    const mark = focusMark();
     data = pruneBoard(data, Date.now());
     const t = today();
 
@@ -3340,6 +3452,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     $("status-box").classList.toggle("stale", stale);
     $("tab-settings").setAttribute("aria-label", stale ? "ตั้งค่า (ข้อมูลยังไม่อัปเดตตามกำหนด)" : "ตั้งค่า");
     $("stale").textContent = stale ? "ข้อมูลยังไม่อัปเดตตามกำหนด (ควรอัปเดต " + fmt(nextRun) + ") ตรวจสอบระบบดึงข้อมูล" : "";
+    refocus(mark);
   }
 
   const DAY_TH = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
@@ -3449,8 +3562,11 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     c.style.setProperty("--lc", "var(--lv-all)");
     const parsedMonth = parseMonthJson(it.json);
 
+    const cardKey = "m:" + it.id;
+    c.dataset.card = cardKey;
     const tick = el("button", "tick" + (nearDone ? " on" : ""));
     tick.type = "button";
+    tick.dataset.k = "tick";
     tick.disabled = !near;
     tick.setAttribute("aria-pressed", String(nearDone));
     tick.setAttribute("aria-label", nearDone ? "ยกเลิกทำแล้ว" : "ทำเครื่องหมายว่าทำแล้ว (ไม่ต้องแจ้งเตือน)");
@@ -3463,6 +3579,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
 
     const head = el("button", "chead");
     head.type = "button";
+    head.dataset.k = "head";
     const main = el("div", "cmain");
     main.append(el("div", "ctitle", it.title || ""), el("div", "meta", patternText(it)));
     head.append(main);
@@ -3485,6 +3602,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     const actions = el("div", "btns top");
     const edit = el("button", "btn ghost", "แก้ไขรายการ");
     edit.type = "button";
+    edit.dataset.k = "edit";
     edit.onclick = () => openForm(i);
     const delItem = () => {
       if (!confirm("ลบ “" + (it.title || "รายการนี้") + "” ?")) return;
@@ -3494,6 +3612,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     };
     const del = el("button", "btn danger", "ลบ");
     del.type = "button";
+    del.dataset.k = "del";
     del.onclick = delItem;
     actions.append(edit, del);
     body.append(actions);
@@ -3508,6 +3627,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
 
       const otick = el("button", "otick" + (done1 ? " on" : ""));
       otick.type = "button";
+      otick.dataset.k = "otick:" + occKey(o);
       otick.setAttribute("aria-pressed", String(done1));
       otick.setAttribute("aria-label", done1 ? "ยกเลิกทำแล้ว" : "ทำเครื่องหมายว่าทำแล้ว");
       otick.onclick = () => {
@@ -3519,7 +3639,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
 
       const occHead = el("button", "occ-head");
       occHead.type = "button";
-      occHead.setAttribute("aria-expanded", "false");
+      occHead.dataset.k = "ohead:" + occKey(o);
       const occDate = el("span", "occ-date", fmt(o.date) + (time ? " · " + time : ""));
       if (o.ov) occDate.append(" ", el("span", "tag", "แก้เดือนนี้"));
       if (done1) occHead.append(occDate, el("span", "pill ok", "ทำแล้ว"), el("span", "chev"));
@@ -3529,7 +3649,6 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       top.append(otick, occHead);
 
       const occBody = el("div", "occ-body");
-      occBody.hidden = true;
       if (o.ov && o.ov.date && o.ov.date !== isoDay(o.rule)) occBody.append(el("div", "meta", "ปกติ " + fmt(o.rule)));
       occBody.append(el("div", "promo", text || "(ยังไม่ได้ใส่ข้อความโปรโมท)"));
       if (missing.length) occBody.append(el("div", "warnline", "ยังไม่มีข้อมูล " + missing.map(k => "{" + k + "}").join(" ")));
@@ -3537,32 +3656,24 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       if (text) {
         const b = el("button", "btn ghost sm", "คัดลอก");
         b.type = "button";
+        b.dataset.k = "ocopy:" + occKey(o);
         b.onclick = () => copyText(text, b);
         occButtonRow.append(b);
       }
       const editButton = el("button", "btn ghost sm", "แก้เดือนนี้");
       editButton.type = "button";
+      editButton.dataset.k = "oedit:" + occKey(o);
       editButton.onclick = () => openOverride(i, o);
       occButtonRow.append(editButton);
       occBody.append(occButtonRow);
 
-      occHead.onclick = () => {
-        const open = occHead.getAttribute("aria-expanded") !== "true";
-        occHead.setAttribute("aria-expanded", String(open));
-        occBody.hidden = !open;
-      };
+      expander(occHead, occBody, "o:" + occKey(o));
       occCard.append(top, occBody);
       months.append(occCard);
     });
     body.append(months);
 
-    body.hidden = true;
-    head.setAttribute("aria-expanded", "false");
-    head.onclick = () => {
-      const open = head.getAttribute("aria-expanded") !== "true";
-      head.setAttribute("aria-expanded", String(open));
-      body.hidden = !open;
-    };
+    expander(head, body, cardKey);
     const top = el("div", "ctop");
     top.append(tick, head);
     const nextForCopy = occList.find(o => !isOccDone(o)) || occList[0];
@@ -3570,6 +3681,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     if (next) {
       const copyButton = copyIcon(() => next, "คัดลอกข้อความโปรโมทครั้งถัดไป");
       copyButton.classList.add("ctopcp");
+      copyButton.dataset.k = "copy";
       top.append(copyButton);
     }
     makeSwipe(c, top, [{ label: "แก้ไข", cls: "sw-edit", fn: () => openForm(i) }, { label: "ลบ", cls: "sw-del", fn: delItem }]);
@@ -3578,6 +3690,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
   }
 
   function renderMonthly() {
+    const mark = focusMark();
     const t = today();
     const monthlyData = parseMonthJson(monthly.json);
     const list = monthly.items
@@ -3597,6 +3710,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     $("monthly-done-wrap").hidden = !doneCards.length;
     $("monthly-done-sum").textContent = `ทำแล้ว (${doneCards.length})`;
     $("monthly-done").replaceChildren(...doneCards);
+    refocus(mark);
   }
 
   let ovTarget = null;
@@ -3958,6 +4072,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
   const tabs = [...document.querySelectorAll(".tab[role=\"tab\"]")];
   let curSub = "items";
   function showTab(id, focus) {
+    const enteringSchedule = id === "schedule" && $("panel-schedule").hidden;
     tabs.forEach(t => {
       const isActive = t.dataset.tab === id;
       t.setAttribute("aria-selected", String(isActive));
@@ -3975,6 +4090,11 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     }
     if (id === "schedule") {
       try { history.replaceState(null, "", "#schedule"); } catch (e) {}
+      if (enteringSchedule) {
+        const t = today();
+        sInit = false; sSel = ""; sOpen = false;
+        sMonth = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), 1));
+      }
       renderSchedule();
       loadManual();
     }
@@ -4226,7 +4346,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     $("msearch").close();
   }
   $("ms-close").onclick = () => $("msearch").close();
-  $("msearch").addEventListener("click", e => { if (e.target === $("msearch")) $("msearch").close(); });
+  backdropClose($("msearch"));
   $("ms-use").onclick = () => { const q = $("ms-q").value.trim(); if (q) pickName(q); else $("msearch").close(); };
   $("ms-q").oninput = () => {
     clearTimeout(msTimer);
@@ -4269,16 +4389,37 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
   function makeSwipe(li, body, actions) {
     const SW_W = actions.length * 72;
     const act = el("div", "swact");
+    const key = el("button", "swkey");
+    const reveal = () => { li.classList.add("open"); swOpen = li; wrap.style.transform = `translateX(${-SW_W}px)`; };
     for (const a of actions) {
       const b = el("button", a.cls, a.label);
       b.type = "button";
-      b.onclick = () => { closeSwipe(); a.fn(); };
+      b.onclick = e => { if (e.detail === 0) key.focus(); closeSwipe(); a.fn(); };
       act.append(b);
     }
     const wrap = el("div", "swbody");
-    wrap.append(body);
+    const title = body.querySelector(".ctitle, .mtitle");
+    key.type = "button";
+    key.dataset.k = "sw";
+    key.setAttribute("aria-label", "ตัวเลือก " + (title ? title.firstChild?.textContent || "" : ""));
+    key.innerHTML = icoHtml("dots");
+    key.onclick = e => {
+      if (swOpen && swOpen !== li) closeSwipe();
+      reveal();
+      if (e.detail === 0) act.firstChild.focus();
+    };
+    wrap.append(body, key);
     li.classList.add("swipe");
     li.append(act, wrap);
+    li.addEventListener("keydown", e => {
+      if (e.key !== "Escape" || swOpen !== li) return;
+      e.preventDefault();
+      closeSwipe();
+      key.focus();
+    });
+    li.addEventListener("focusout", e => {
+      if (swOpen === li && e.relatedTarget && !li.contains(e.relatedTarget)) closeSwipe();
+    });
     let dragStartX = 0, dragStartY = 0, dragBase = 0, offsetX = 0, mode = 0, activePointer = null, moved = false;
     wrap.addEventListener("pointerdown", e => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -4308,7 +4449,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       li.classList.remove("dragging");
       moved = true;
       setTimeout(() => { moved = false; }, 60);
-      if (offsetX < -SW_W / 2) { li.classList.add("open"); swOpen = li; wrap.style.transform = `translateX(${-SW_W}px)`; }
+      if (offsetX < -SW_W / 2) reveal();
       else { li.classList.remove("open"); if (swOpen === li) swOpen = null; wrap.style.transform = ""; }
     };
     wrap.addEventListener("pointerup", end);
@@ -4329,7 +4470,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     return sManual.map(manualEvent).filter(e => e.date <= k && evEnd(e) >= k).sort((a, b) => ((a.time || "") < (b.time || "") ? -1 : 1));
   }
   function showTodayPopup() {
-    if (!memAuthed() || $("today").open) return;
+    if (!memAuthed() || document.querySelector("dialog[open]")) return;
     const k = isoDay(today());
     let seen = ""; try { seen = localStorage.getItem(TODAY_SEEN_KEY) || ""; } catch (e) {}
     if (seen === k) return;
@@ -4351,15 +4492,27 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     $("today").showModal();
   }
   const EVENTS_KEY = "bkk11-events";
+  let sState = "idle", sSeq = 0;
   try { const c = JSON.parse(localStorage.getItem(EVENTS_KEY) || "null"); if (Array.isArray(c) && memAuthed()) sManual = c; } catch (e) {}
   async function loadManual() {
     if (!memAuthed()) return;
+    const requestNo = ++sSeq;
+    sState = "loading";
+    showError("s-error", "");
+    if (!sManual.length && !$("panel-schedule").hidden) renderSchedule();
     try {
-      sManual = await memGet("/rest/v1/schedule_events?" + new URLSearchParams({ select: "*", order: "event_date,event_time", limit: "1000" }));
+      const rows = await memGet("/rest/v1/schedule_events?" + new URLSearchParams({ select: "*", order: "event_date,event_time", limit: "1000" }));
+      if (requestNo !== sSeq) return;
+      sManual = rows;
+      sState = "ok";
+      showError("s-error", "");
       try { localStorage.setItem(EVENTS_KEY, JSON.stringify(sManual)); } catch (e) {}
     } catch (e) {
-      if (e.status === 401) return;
+      if (requestNo !== sSeq) return;
+      if (e.status === 401) { sState = "idle"; return; }
+      sState = "failed";
       try { const c = JSON.parse(localStorage.getItem(EVENTS_KEY) || "null"); sManual = Array.isArray(c) ? c : []; } catch (err) { sManual = []; }
+      showError("s-error", sManual.length ? "โหลดรายการล่าสุดไม่สำเร็จ กำลังแสดงข้อมูลเดิม" : "โหลดรายการไม่สำเร็จ", loadManual);
     }
     showTodayPopup();
     if (!$("panel-schedule").hidden) renderSchedule();
@@ -4404,7 +4557,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     addMonthButton.onclick = () => addToCalendar(inMonth, "events-" + ym + ".ics");
   }
   function markWeek() { for (const c of sCells) c.classList.toggle("cur", c.dataset.w === String(selectedWeek)); }
-  const sWide = () => matchMedia("(min-width: 1000px)").matches;
+  const sFullCal = () => matchMedia("(min-width: 1000px), (orientation: landscape) and (max-height: 500px)").matches;
   function followDay(key) {
     const ym = sMonth.getUTCFullYear() + "-" + pad2(sMonth.getUTCMonth() + 1);
     const monthKey = key.slice(0, 7);
@@ -4421,7 +4574,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
   function sSync() {
     sRaf = 0;
     const panel = $("panel-schedule");
-    if (panel.hidden || sWide()) { if (sMini) setMini(false); return; }
+    if (panel.hidden || sFullCal()) { sOpen = false; $("s-stick").classList.remove("pin"); if (sMini) setMini(false); return; }
     const headerHeight = document.querySelector("header").offsetHeight, top = panel.getBoundingClientRect().top - headerHeight;
     if (sOpen && top > -8) sOpen = false;
     const toggleButton = $("s-tog"), stickyEl = $("s-stick");
@@ -4483,8 +4636,8 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       else li.append(top);
       out.push(li);
     }
-    const none = !evs.length;
-    $("s-list").replaceChildren(...(out.length ? out : [el("li", "empty", none ? "ยังไม่มีข้อมูลรายการ" : "ไม่มีรายการ")]));
+    const placeholder = sState === "ok" ? "ยังไม่มีข้อมูลรายการ" : sState === "failed" ? "" : "กำลังโหลด…";
+    $("s-list").replaceChildren(...(out.length ? out : placeholder ? [el("li", "empty", placeholder)] : []));
     sGroups = [...$("s-list").querySelectorAll(".sgroup")];
     $("panel-schedule").style.setProperty("--sstick", $("s-stick").offsetHeight + "px");
     sQueue();
@@ -4527,7 +4680,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
   function scrollToDay(key, smooth) {
     const g = [...$("s-list").querySelectorAll(".sgroup")].find(x => x.dataset.day >= key);
     if (!g) return;
-    if (!sWide() && !sOpen) setMini(true, g.dataset.day);
+    if (!sFullCal() && !sOpen) setMini(true, g.dataset.day);
     g.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
   }
   function moveSMonth(delta) {
@@ -4553,22 +4706,36 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     $("sf-who").value = row ? row.who || "" : "ยุวชนชาย";
     $("sf-err").textContent = "";
     $("sf-del").hidden = !row;
+    $("sf-del").disabled = false;
     $("sform").showModal();
   }
-  async function deleteEv(row) {
+  async function deleteEv(row, say = toast) {
     if (!confirm("ลบรายการ “" + row.title + "” ?")) return false;
     try {
       await memReq("DELETE", "/rest/v1/schedule_events?id=eq." + encodeURIComponent(row.id));
       await loadManual();
       return true;
     } catch (e) {
-      if (e.status !== 401) toast("ลบไม่สำเร็จ ลองใหม่อีกครั้ง");
+      if (e.status !== 401) say("ลบไม่สำเร็จ ลองใหม่อีกครั้ง");
       return false;
     }
   }
   $("s-add").onclick = () => openEvForm(null);
   $("sf-cancel").onclick = () => $("sform").close();
-  $("sf-del").onclick = async () => { if (sEdit && (await deleteEv(sEdit))) $("sform").close(); };
+  $("sf-del").onclick = async () => {
+    if (!sEdit) return;
+    const row = sEdit, onRow = () => $("sform").open && !!sEdit && sEdit.id === row.id;
+    const failedElsewhere = "ลบ “" + row.title + "” ไม่สำเร็จ ลองใหม่อีกครั้ง";
+    $("sf-del").disabled = true;
+    $("sf-err").textContent = "";
+    const deleted = await deleteEv(row, message => {
+      if ($("sform").open) $("sf-err").textContent = onRow() ? message : failedElsewhere;
+      else toast(failedElsewhere);
+    });
+    if (!onRow()) return;
+    $("sf-del").disabled = false;
+    if (deleted) $("sform").close();
+  };
   $("sf-save").onclick = async () => {
     const title = $("sf-title").value.trim(), date = $("sf-date").value, end = $("sf-end").value, startTime = $("sf-t1").value, endTime = $("sf-t2").value;
     if (!title) { $("sf-err").textContent = "ใส่ชื่อรายการก่อน"; return; }
@@ -4600,6 +4767,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
   const pad2 = n => String(n).padStart(2, "0");
   let vMonth = (() => { const t = today(); return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), 1)); })();
   let vRows = [], vSelDay = "", vSeq = 0, vEdit = null, vStatus = "coordinating", vMissing = [];
+  let vState = "idle", vShown = "";
   const vName = r => [r.first_name, r.last_name].filter(Boolean).join(" ");
   const vNickCache = new Map();
   const vNickKey = r => r.first_name + "|" + (r.last_name || "");
@@ -4627,19 +4795,25 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     const y = vMonth.getUTCFullYear(), m = vMonth.getUTCMonth();
     const params = new URLSearchParams({ select: "*", order: "visit_date,visit_time" });
     params.set("and", `(visit_date.gte.${isoDay(new Date(Date.UTC(y, m, 1)))},visit_date.lte.${isoDay(new Date(Date.UTC(y, m + 1, 0)))})`);
-    let msg = "";
+    const month = isoDay(new Date(Date.UTC(y, m, 1)));
+    vState = "loading";
+    showError("v-error", "");
+    renderVisits();
     try {
       const rows = await memGet("/rest/v1/visits?" + params);
       if (requestNo !== vSeq) return;
       vRows = rows;
+      vShown = month;
+      vState = "ok";
       resolveNicks(rows).then(found => { if (found && requestNo === vSeq) renderVisits(); });
     } catch (e) {
-      if (requestNo !== vSeq || e.status === 401) return;
-      vRows = [];
-      msg = e.status === 404 || /PGRST205/.test(e.body || "") ? "ยังไม่ได้ตั้งค่าตารางนัดเยี่ยมในฐานข้อมูล" : "โหลดนัดเยี่ยมไม่สำเร็จ ลองใหม่อีกครั้ง";
+      if (requestNo !== vSeq) return;
+      if (e.status === 401) { vState = "idle"; return; }
+      if (vShown !== month) vRows = [];
+      vState = "failed";
+      const missing = e.status === 404 || /PGRST205/.test(e.body || "");
+      showError("v-error", missing ? "ยังไม่ได้ตั้งค่าตารางนัดเยี่ยมในฐานข้อมูล" : "โหลดนัดเยี่ยมไม่สำเร็จ ลองใหม่อีกครั้ง", missing ? null : loadVisits);
     }
-    $("v-error").hidden = !msg;
-    $("v-error").textContent = msg;
     renderVisits();
     loadCoverage();
   }
@@ -4771,7 +4945,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     drawShare();
   }
   $("vs-close").onclick = () => $("vshare").close();
-  $("vshare").addEventListener("click", e => { if (e.target === $("vshare")) $("vshare").close(); });
+  backdropClose($("vshare"));
   $("vs-copy").onclick = () => copyText(vShare && vShare.text, $("vs-copy"));
   $("vs-send").onclick = async () => {
     if (!vShare || !vShare.text) return;
@@ -4813,8 +4987,9 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     }
     $("v-cal").replaceChildren(...cells);
     const shown = vSelDay ? vRows.filter(r => r.visit_date === vSelDay) : vRows;
-    $("v-list-title").textContent = (vSelDay ? "นัดเยี่ยมวันที่ " + fmt(parse(vSelDay)) : "นัดเยี่ยมเดือนนี้") + ` (${shown.length})`;
-    $("v-list").replaceChildren(...(shown.length ? shown.map(visitCard) : [el("li", "empty", "ยังไม่มีนัดเยี่ยม")]));
+    $("v-list-title").textContent = (vSelDay ? "นัดเยี่ยมวันที่ " + fmt(parse(vSelDay)) : "นัดเยี่ยมเดือนนี้") + (vState === "ok" ? ` (${shown.length})` : "");
+    const placeholder = vState === "ok" ? "ยังไม่มีนัดเยี่ยม" : vState === "failed" ? "" : "กำลังโหลด…";
+    $("v-list").replaceChildren(...(shown.length ? shown.map(visitCard) : placeholder ? [el("li", "empty", placeholder)] : []));
   }
   function moveMonth(delta) {
     vMonth = new Date(Date.UTC(vMonth.getUTCFullYear(), vMonth.getUTCMonth() + delta, 1));
@@ -4983,7 +5158,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
 
   $("more-btn").onclick = () => $("more").showModal();
   $("more-close").onclick = () => $("more").close();
-  $("more").addEventListener("click", e => { if (e.target === $("more")) $("more").close(); });
+  backdropClose($("more"));
   $("open-mc").onclick = () => { $("more").close(); openMc(); };
 
   function openSettings() {
@@ -5024,7 +5199,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
 ];
   const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const contacts = { people: [], columns: [], favs: new Set(lsGet(Y_FAV, [])), vis: lsGet(Y_VIS, {}), notes: lsGet(Y_NOTES, []), venues: lsGet(Y_VENUES, []), q: "", nq: "", vq: "", sub: "people", status: "Active", loaded: 0, loading: false, editId: null, link: { mtCo: null, name: "" }, linkOrig: null, linkSeq: 0, linkTimer: 0 };
+  const contacts = { people: [], columns: [], favs: new Set(lsGet(Y_FAV, [])), vis: lsGet(Y_VIS, {}), notes: lsGet(Y_NOTES, []), venues: lsGet(Y_VENUES, []), q: "", nq: "", vq: "", sub: "people", status: "Active", loaded: 0, loading: false, failed: false, editId: null, link: { mtCo: null, name: "" }, linkOrig: null, linkSeq: 0, linkTimer: 0 };
   const favKey = p => "id:" + p.id;
   const yVisible = k => contacts.vis[k] !== false;
   const yMap = r => ({ id: r.id, mtCo: r.mt_co, nickname: r.nickname || "", googleMap: r.google_map, status: r.status, khet: r.tokan ? r.tokan.khet_name : null, phone: r.phone, note: r.note, extra: r.extra || {} });
@@ -5032,7 +5207,8 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
   const yByName = (a, b) => yCol.compare(a, b);
   const ySort = () => contacts.people.sort((a, b) => yByName(a.nickname, b.nickname));
   const yCache = () => lsSet(Y_CACHE, { people: contacts.people, columns: contacts.columns });
-  const yErr = msg => { $("y-error").textContent = msg || ""; $("y-error").hidden = !msg; };
+  const yErr = (message, retry) => showError("y-error", message, retry);
+  const yReload = () => loadYmd(true);
   const yDescribe = e => e.status === undefined ? "บันทึกไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่" : e.status === 401 || e.status === 403 ? "ไม่มีสิทธิ์ทำรายการนี้ ลองเข้าสู่ระบบใหม่" : "บันทึกไม่สำเร็จ: " + (e.status || "");
   const SVGNS = "http://www.w3.org/2000/svg";
   const svgIcon = (...ds) => {
@@ -5063,13 +5239,14 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
   async function loadYmd(force) {
     if (!memAuthed() || contacts.loading) return;
     if (ACCESS.known && !canUse("maps")) {
-      contacts.people = []; contacts.columns = [];
+      contacts.people = []; contacts.columns = []; contacts.failed = true;
       try { localStorage.removeItem(Y_CACHE); } catch (e) {}
       yRender();
       return yErr("บัญชีนี้ยังไม่ได้รับสิทธิ์ใช้ฐานข้อมูล YMD กรุณาติดต่อผู้ดูแลระบบ");
     }
     if (!force && contacts.loaded && Date.now() - contacts.loaded < 60000) return;
     contacts.loading = true;
+    if (!contacts.people.length) { yErr(""); yRender(); }
     try {
       const [rows, cols] = await Promise.all([
         memGet("/rest/v1/bkk11_contacts?select=*,tokan(khet_name)&order=nickname"),
@@ -5084,11 +5261,14 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
         if (contacts.favs.has(previousKey)) { contacts.favs.delete(previousKey); contacts.favs.add(favKey(p)); lsSet(Y_FAV, [...contacts.favs]); }
       }
       yCache();
+      contacts.failed = false;
       yErr("");
     } catch (e) {
-      if (e.status === 401) {  }
-      else if (e.status === undefined) yErr(contacts.people.length ? "ออฟไลน์ แสดงข้อมูลที่เก็บไว้ในเครื่อง" : "เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง");
-      else yErr("โหลดข้อมูลไม่สำเร็จ");
+      if (e.status !== 401) {
+        contacts.failed = true;
+        if (e.status === undefined) yErr(contacts.people.length ? "ออฟไลน์ แสดงข้อมูลที่เก็บไว้ในเครื่อง" : "เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง", yReload);
+        else yErr("โหลดข้อมูลไม่สำเร็จ", yReload);
+      }
     } finally {
       contacts.loading = false;
       yRender();
@@ -5107,20 +5287,38 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     return parts;
   }
   function yRender() {
+    const mark = focusMark();
     const q = contacts.q.toLowerCase().trim();
     const searchText = p => (p.nickname + " " + (p.note || "") + " " + (p.khet || "") + " " + Object.values(p.extra || {}).filter(v => typeof v === "string").join(" ")).toLowerCase();
-    const list = [...contacts.people].sort((a, b) => yByName(a.nickname, b.nickname)).filter(p => (contacts.status === "all" || p.status === contacts.status) && (!q || searchText(p).includes(q)));
+    const hits = [...contacts.people].sort((a, b) => yByName(a.nickname, b.nickname)).filter(p => !q || searchText(p).includes(q));
+    const list = hits.filter(p => contacts.status === "all" || p.status === contacts.status);
     const favs = list.filter(p => contacts.favs.has(favKey(p))), rest = list.filter(p => !contacts.favs.has(favKey(p)));
     $("y-fav-wrap").hidden = !favs.length;
     $("y-fav").replaceChildren(...favs.map(yCard));
     $("y-list").replaceChildren(...rest.map(yCard));
-    $("y-empty").textContent = contacts.people.length ? "ไม่พบชื่อที่ค้นหา" : "ยังไม่มีรายชื่อ";
-    $("y-empty").hidden = list.length > 0;
+    yEmpty(list.length, hits.length - list.length);
+    refocus(mark);
+  }
+  function yEmpty(shownCount, elsewhere) {
+    const box = $("y-empty");
+    let message = "", showAll = false;
+    if (shownCount) message = "";
+    else if (!contacts.people.length) message = contacts.loading ? "กำลังโหลด…" : contacts.failed ? "" : contacts.loaded ? "ยังไม่มีรายชื่อ" : "กำลังโหลด…";
+    else if (elsewhere) { message = `ไม่พบในตัวกรอง ${contacts.status} แต่มีในสถานะอื่น ${elsewhere} รายชื่อ`; showAll = true; }
+    else message = "ไม่พบชื่อที่ค้นหา";
+    box.textContent = message;
+    box.hidden = !message;
+    if (!showAll) return;
+    const all = el("button", "btn ghost sm", "แสดงทั้งหมด");
+    all.type = "button";
+    all.onclick = () => $("y-stat").querySelector('[data-status="all"]').click();
+    box.append(el("br"), all);
   }
   function yCard(p) {
     const isFavorite = contacts.favs.has(favKey(p));
     const known = !!p.status && yVisible("status") && Y_STATUSES.includes(p.status);
     const li = el("li", "card ycard" + (known ? " st-" + p.status : ""));
+    li.dataset.card = "y:" + p.id;
     const top = el("div", "ctop");
     const main = el("div", "cmain");
     const name = el("div", "ctitle", p.nickname);
@@ -5158,6 +5356,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     if (contacts.favs.has(id)) contacts.favs.delete(id); else contacts.favs.add(id);
     lsSet(Y_FAV, [...contacts.favs]);
     yRender();
+    if (document.activeElement.classList.contains("swkey")) document.activeElement.scrollIntoView({ block: "center" });
   }
 
   function yLinkCur() {
@@ -5193,6 +5392,12 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     } catch (e) {
       if (seq === contacts.linkSeq && e.status !== 401) list.replaceChildren(el("li", "meta", e.status === undefined ? "ค้นหาไม่ได้ ตรวจสอบอินเทอร์เน็ต" : "ค้นหาไม่สำเร็จ ลองเข้าสู่ระบบใหม่"));
     }
+  }
+  const dialogOpened = {};
+  const dialogValues = id => JSON.stringify([...$(id).querySelectorAll("input, select, textarea")].map(f => f.type === "checkbox" ? f.checked : f.value).concat(id === "yform" ? [contacts.link.mtCo] : []));
+  function showEditor(id) {
+    $(id).showModal();
+    dialogOpened[id] = dialogValues(id);
   }
   function yOpen(p) {
     const d = p || { nickname: "", googleMap: "", status: "", phone: "", note: "", extra: {} };
@@ -5231,7 +5436,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       const code = p.mtCo;
       memGet("/rest/v1/tokan?select=given_name,family_name&mt_co=eq." + encodeURIComponent(code)).then(([m]) => { if (m && contacts.link.mtCo === code) { contacts.link.name = yMember(m); yLinkCur(); } }).catch(() => {});
     }
-    $("yform").showModal();
+    showEditor("yform");
   }
   function yLocate(idPrefix = "yf") {
     const hint = $(idPrefix + "-lochint"), input = $(idPrefix + "-map"), btn = $(idPrefix + "-loc");
@@ -5283,6 +5488,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       }
       ySort(); yCache(); yRender();
       $("yform").close();
+      if (contacts.status !== "all" && body.status !== contacts.status) toast("บันทึกแล้ว แต่ซ่อนอยู่เพราะตัวกรอง " + contacts.status);
     } catch (e) {
       if (e.status !== 401) bad(linkChanged && (e.status === 403 || e.status === 401) ? "ผูกสมาชิกไม่สำเร็จ: ไม่มีสิทธิ์ผูกสมาชิก หรือสมาชิกอยู่นอกขอบเขตสิทธิ์ของคุณ" : yDescribe(e));
     } finally {
@@ -5329,11 +5535,20 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       })
     );
   }
+  let ycBusy = false;
   async function yColAdd() {
-    const label = $("yc-label").value.trim(), bad = m => { $("yc-err").textContent = m; $("yc-err").hidden = !m; };
-    if (!label) return;
+    const field = $("yc-label"), label = field.value.trim(), bad = m => { $("yc-err").textContent = m; $("yc-err").hidden = !m; };
+    if (ycBusy) return;
+    if (!label) {
+      bad("ใส่ชื่อคอลัมน์ก่อน");
+      field.scrollIntoView({ block: "center" });
+      field.focus();
+      return;
+    }
     if (contacts.columns.some(c => c.label === label) || Y_BUILTIN.some(c => c.label === label)) return bad("มีคอลัมน์ชื่อนี้แล้ว");
     const key = "c_" + (Math.random().toString(36).slice(2) + "00000000").slice(0, 8);
+    ycBusy = true;
+    $("yc-add").disabled = true;
     try {
       const [row] = await memReq("POST", "/rest/v1/bkk11_contact_columns", { key, label, type: $("yc-type").value, sort: contacts.columns.length }, { Prefer: "return=representation" });
       if (!row) throw Object.assign(new Error("denied"), { status: 403 });
@@ -5342,6 +5557,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       bad("");
       yCache(); yColsRender(); yRender();
     } catch (e) { if (e.status !== 401) bad(yDescribe(e)); }
+    finally { ycBusy = false; $("yc-add").disabled = false; }
   }
   async function yColDelete(c) {
     if (!confirm("ลบคอลัมน์ “" + c.label + "”? ค่าที่กรอกไว้ในคอลัมน์นี้จะไม่แสดงอีก")) return;
@@ -5363,7 +5579,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     $("yn-text").value = n ? n.note || "" : "";
     $("yn-err").hidden = true;
     $("yn-lochint").textContent = "ยืนอยู่ที่สถานที่นั้น แล้วกดปุ่มนี้เพื่อใส่ลิงก์ Google Maps ให้อัตโนมัติ";
-    $("ynform").showModal();
+    showEditor("ynform");
   }
   function vmOpen(v) {
     vmEdit = v ? v.id : null;
@@ -5376,7 +5592,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     $("vm-text").value = v ? v.note || "" : "";
     $("vm-err").hidden = true;
     $("vm-lochint").textContent = "ยืนอยู่ที่สถานที่นั้น แล้วกดปุ่มนี้เพื่อใส่ลิงก์ Google Maps ให้อัตโนมัติ";
-    $("vmform").showModal();
+    showEditor("vmform");
   }
   function yNotesRender() {
     const noteQuery = contacts.nq.toLowerCase().trim(), shown = contacts.notes.filter(n => !noteQuery || (n.name + " " + (n.note || "")).toLowerCase().includes(noteQuery)).sort((a, b) => yByName(a.name, b.name));
@@ -5391,10 +5607,10 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       pinEl.append(svgIcon(...IC_PIN));
       act.append(pinEl);
       top.append(main, act);
-      makeSwipe(li, top, [{ label: "แก้ไข", cls: "sw-edit", fn: () => ynOpen(n) }, { label: "ลบ", cls: "sw-del", fn: () => { contacts.notes = contacts.notes.filter(x => x.id !== n.id); lsSet(Y_NOTES, contacts.notes); yNotesRender(); } }]);
+      makeSwipe(li, top, [{ label: "แก้ไข", cls: "sw-edit", fn: () => ynOpen(n) }, { label: "ลบ", cls: "sw-del", fn: () => { if (!confirm("ลบ “" + n.name + "” ?")) return; contacts.notes = contacts.notes.filter(x => x.id !== n.id); lsSet(Y_NOTES, contacts.notes); yNotesRender(); } }]);
       return li;
     }));
-    $("yn-empty").textContent = contacts.notes.length ? "ไม่พบสถานที่ที่ค้นหา" : "ยังไม่มีสถานที่ที่บันทึกไว้ ลองเพิ่มด้านบนได้เลย";
+    $("yn-empty").textContent = contacts.notes.length ? "ไม่พบสถานที่ที่ค้นหา" : "ยังไม่มีสถานที่ที่บันทึกไว้ กดปุ่ม + เพื่อเพิ่ม";
     $("yn-empty").hidden = shown.length > 0;
   }
   function yVenuesRender() {
@@ -5410,7 +5626,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       items.push(yVenueCard(v));
     }
     $("vm-list").replaceChildren(...items);
-    $("vm-empty").textContent = contacts.venues.length ? "ไม่พบสถานที่ประชุมที่ค้นหา" : "ยังไม่มีสถานที่ประชุมที่บันทึกไว้ ลองเพิ่มด้านบนได้เลย";
+    $("vm-empty").textContent = contacts.venues.length ? "ไม่พบสถานที่ประชุมที่ค้นหา" : "ยังไม่มีสถานที่ประชุมที่บันทึกไว้ กดปุ่ม + เพื่อเพิ่ม";
     $("vm-empty").hidden = shown.length > 0;
   }
   function yVenueCard(v) {
@@ -5427,7 +5643,7 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
     pinEl.append(svgIcon(...IC_PIN));
     act.append(pinEl);
     top.append(main, act);
-    makeSwipe(li, top, [{ label: "แก้ไข", cls: "sw-edit", fn: () => vmOpen(v) }, { label: "ลบ", cls: "sw-del", fn: () => { contacts.venues = contacts.venues.filter(x => x.id !== v.id); lsSet(Y_VENUES, contacts.venues); yVenuesRender(); } }]);
+    makeSwipe(li, top, [{ label: "แก้ไข", cls: "sw-edit", fn: () => vmOpen(v) }, { label: "ลบ", cls: "sw-del", fn: () => { if (!confirm("ลบ “" + v.name + "” ?")) return; contacts.venues = contacts.venues.filter(x => x.id !== v.id); lsSet(Y_VENUES, contacts.venues); yVenuesRender(); } }]);
     return li;
   }
   function ySub(id) {
@@ -5473,7 +5689,8 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       if (!q) { contacts.linkSeq++; $("yf-linklist").replaceChildren(); return; }
       contacts.linkTimer = setTimeout(() => yLinkSearch(q), 300);
     };
-    for (const id of ["yform", "ycols", "ynform", "vmform"]) $(id).addEventListener("click", e => { if (e.target === $(id)) $(id).close(); });
+    for (const id of ["yform", "ynform", "vmform"]) backdropClose($(id), () => dialogValues(id) === dialogOpened[id]);
+    backdropClose($("ycols"));
     $("yn-open").onclick = () => ynOpen(null);
     $("yn-cancel").onclick = () => $("ynform").close();
     $("yn-add").onclick = () => {
@@ -5514,9 +5731,9 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
   $("tab-settings").onclick = openSettings;
   $("today-close").onclick = () => $("today").close();
   $("today-open").onclick = () => { $("today").close(); showTab("schedule"); };
-  $("today").addEventListener("click", e => { if (e.target === $("today")) $("today").close(); });
+  backdropClose($("today"));
   $("settings-close").onclick = () => $("settings").close();
-  $("settings").addEventListener("click", e => { if (e.target === $("settings")) $("settings").close(); });
+  backdropClose($("settings"));
   loadAccessCache();
   applyAccess();
   const initial = location.hash.slice(1);
@@ -5629,6 +5846,8 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
   initMonthly();
   initSync();
   gateStart();
+  $("sync-retry").onclick = () => syncNow();
+  addEventListener("online", () => { if (memAuthed()) syncNow(); });
   let shownDay = today().getTime();
   let lastPoll = Date.now();
   document.addEventListener("visibilitychange", () => {
@@ -5638,7 +5857,13 @@ summary { cursor: pointer; min-height: 44px; padding: 6px 0; display: flex; alig
       lastPoll = Date.now();
       loadBoard();
       loadPhotos();
-      if (memAuthed()) { syncNow(); loadCoverage(); }
+      if (memAuthed()) {
+        syncNow();
+        loadCoverage();
+        if (!$("panel-visits").hidden) loadVisits();
+        if (!$("panel-schedule").hidden) loadManual();
+        if (!$("panel-ymd").hidden) loadYmd(true);
+      }
     }
     if (today().getTime() === shownDay) return;
     shownDay = today().getTime();

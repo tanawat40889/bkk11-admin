@@ -8,7 +8,7 @@
 .card h2 { font-size: 1.15rem; }
 #login-form { display: grid; gap: 12px; }
 #login-form label { display: grid; gap: 4px; font-size: .875rem; color: var(--mute); }
-input[type="text"], input[type="password"], input[type="search"], select { width: 100%; min-height: 44px; padding: 0 12px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+input[type="text"], input[type="password"], input[type="search"], select { width: 100%; min-height: 44px; padding: 0 12px; font: inherit; font-size: 1rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
 .loading { text-align: center; padding: 48px 0; }
 .err { padding: 10px 12px; font-size: .875rem; color: var(--bad); background: var(--bad-bg); border-radius: 10px; }
 
@@ -146,7 +146,7 @@ td.chk input:checked ~ .state::after { content: "เปิด"; }
   td.chk label { display: grid; grid-template-columns: auto auto; grid-template-areas: "box state" "name name"; justify-content: center; align-content: center; gap: 2px 6px; min-height: 58px; padding: 4px 2px; }
   td.chk input { grid-area: box; }
   td.chk .state { grid-area: state; align-self: center; }
-  td.chk .sr { grid-area: name; position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-size: .75rem; line-height: 1.35; text-align: center; }
+  td.chk .sr { grid-area: name; position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; font-size: .75rem; line-height: 1.35; text-align: center; }
   .side { grid-template-columns: minmax(0, 1fr); margin-top: 4px; }
   body.shell .side { max-height: none; overflow: visible; }
   body.shell.compact .top, body.shell.compact #app > .tabs { display: none; }

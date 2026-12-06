@@ -3,6 +3,7 @@
 const URL_ = "https://cqdzfsucpivsgznfpjxl.supabase.co";
 const PUBLISHABLE_KEY = "sb_publishable_XkUBjE3M7HUiuDv7YwsbKA_mSu0ToEc";
 const SESSION_KEY = "tokan_session_v1";
+const OFFLINE = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง";
 const PHOTO_BUCKET = "form1050-photos";
 const $ = id => document.getElementById(id);
 
@@ -17,13 +18,20 @@ function refresh(s) {
     const cur = load();
     if (cur && s && cur.refresh_token !== s.refresh_token && fresh(cur)) return cur;
     const base = cur && cur.refresh_token ? { ...s, ...cur } : s;
-    let r;
-    try { r = await fetch(`${URL_}/auth/v1/token?grant_type=refresh_token`, { method: "POST", headers: { apikey: PUBLISHABLE_KEY, "content-type": "application/json" }, body: JSON.stringify({ refresh_token: base.refresh_token }) }); } catch (e) { return null; }
-    if (!r.ok) { const again = load(); return again && fresh(again) ? again : null; }
-    const d = await r.json();
-    const next = { ...base, access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at };
-    save(next);
-    return next;
+    let r = null, d = null;
+    try {
+      r = await fetch(`${URL_}/auth/v1/token?grant_type=refresh_token`, { method: "POST", headers: { apikey: PUBLISHABLE_KEY, "content-type": "application/json" }, body: JSON.stringify({ refresh_token: base.refresh_token }) });
+      if (r.ok) d = await r.json();
+    } catch (e) {}
+    if (d && d.access_token) {
+      const next = { ...base, access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at };
+      save(next);
+      return next;
+    }
+    const again = load();
+    if (again && again.refresh_token !== base.refresh_token && fresh(again)) return again;
+    if (r && [400, 401, 403].includes(r.status)) return null;
+    throw new Error(OFFLINE);
   })().finally(() => { refreshing = null; });
   return refreshing;
 }
@@ -92,13 +100,18 @@ async function refreshFormBadge() {
   } catch {   }
 }
 
+let listSeq = 0;
 async function renderForms() {
+  const seq = ++listSeq;
   const list = $('formList');
   list.replaceChildren(el('p', 'dim', 'กำลังโหลด…'));
+  formRows = [];
+  updateBulk();
   try {
     const f = $('formStatus').value;
     const status = { pending: 'pending', approved_unsent: 'approved', sent: 'approved', rejected: 'rejected' }[f] || null;
     let rows = await rpc('form1050_admin_list', { p_status: status, p_limit: 200 });
+    if (seq !== listSeq) return;
     if (f === 'approved_unsent') rows = rows.filter(r => !r.emailed_at);
     if (f === 'sent') rows = rows.filter(r => r.emailed_at);
     const tf = $('formType').value;
@@ -112,6 +125,7 @@ async function renderForms() {
     refreshFormBadge();
     renderPhotoStats();
   } catch (e) {
+    if (seq !== listSeq) return;
     list.replaceChildren(el('p', 'err-note', e.code === '42501' ? 'ไม่มีสิทธิ์ดูแบบฟอร์ม' : e.message));
   }
 }
@@ -413,11 +427,12 @@ async function openFormRow(r) {
   savedState = formState();
 }
 
-function deny(text, needSignIn) {
+function deny(text, needSignIn, canRetry) {
   $('msg').textContent = text;
   $('msg').hidden = false;
   $('msg').classList.toggle('err-note', !needSignIn);
   $('signin-hint').hidden = !needSignIn;
+  $('retry').hidden = !canRetry;
   $('content').hidden = true;
 }
 
@@ -441,13 +456,16 @@ function initUi() {
   $('mailTest').addEventListener('click', () => saveMailSettings(true));
 }
 
-async function init() {
-  initUi();
-  if (location.hash === '#approved_unsent') $('formStatus').value = 'approved_unsent';
+async function start() {
+  $('msg').textContent = 'กำลังโหลด…';
+  $('msg').classList.remove('err-note');
+  $('msg').hidden = false;
+  $('signin-hint').hidden = true;
+  $('retry').hidden = true;
   let s = load();
   if (!s) return deny('ยังไม่ได้เข้าสู่ระบบ', true);
   if (!fresh(s)) {
-    s = await refresh(s);
+    try { s = await refresh(s); } catch (e) { return deny(e.message, false, true); }
     if (!s) { clear(); return deny('หมดเวลาเข้าสู่ระบบ', true); }
   }
   AdminNav.resolve(rpc);
@@ -455,12 +473,16 @@ async function init() {
     await rpc('form1050_admin_list', { p_status: 'pending', p_limit: 1 });
   } catch (e) {
     if (e.status === 401) return deny('หมดเวลาเข้าสู่ระบบ', true);
-    return deny(e.code === '42501' || e.status === 403 ? 'หน้านี้เปิดได้เฉพาะหัวหน้ายุวชนชาย ระดับรวมภาค' : 'โหลดไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง', false);
+    if (e.code === '42501' || e.status === 403) return deny('หน้านี้เปิดได้เฉพาะหัวหน้ายุวชนชาย ระดับรวมภาค', false);
+    return deny(e.status === undefined ? OFFLINE : 'โหลดไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง', false, true);
   }
   $('msg').hidden = true;
   $('content').hidden = false;
   renderForms();
 }
 
-init();
+initUi();
+if (location.hash === '#approved_unsent') $('formStatus').value = 'approved_unsent';
+$('retry').addEventListener('click', start);
+start();
 })();

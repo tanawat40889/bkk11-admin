@@ -3,6 +3,7 @@
   const URL_ = "https://cqdzfsucpivsgznfpjxl.supabase.co";
   const PUBLISHABLE_KEY = "sb_publishable_XkUBjE3M7HUiuDv7YwsbKA_mSu0ToEc";
   const SESSION_KEY = "tokan_session_v1";
+  const OFFLINE = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง";
   const MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
   const MONTHS_LONG = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
   const CALL = [["none", "ยังไม่โทร"], ["called", "โทรแล้ว"], ["noanswer", "ไม่รับสาย"]];
@@ -42,13 +43,20 @@
       const cur = load();
       if (cur && s && cur.refresh_token !== s.refresh_token && fresh(cur)) return cur;
       const base = cur && cur.refresh_token ? { ...s, ...cur } : s;
-      let r;
-      try { r = await fetch(`${URL_}/auth/v1/token?grant_type=refresh_token`, { method: "POST", headers: { apikey: PUBLISHABLE_KEY, "content-type": "application/json" }, body: JSON.stringify({ refresh_token: base.refresh_token }) }); } catch (e) { return null; }
-      if (!r.ok) { const again = load(); return again && fresh(again) ? again : null; }
-      const d = await r.json();
-      const next = { ...base, access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at };
-      store(next);
-      return next;
+      let r = null, d = null;
+      try {
+        r = await fetch(`${URL_}/auth/v1/token?grant_type=refresh_token`, { method: "POST", headers: { apikey: PUBLISHABLE_KEY, "content-type": "application/json" }, body: JSON.stringify({ refresh_token: base.refresh_token }) });
+        if (r.ok) d = await r.json();
+      } catch (e) {}
+      if (d && d.access_token) {
+        const next = { ...base, access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at };
+        store(next);
+        return next;
+      }
+      const again = load();
+      if (again && again.refresh_token !== base.refresh_token && fresh(again)) return again;
+      if (r && [400, 401, 403].includes(r.status)) return null;
+      throw new Error(OFFLINE);
     })().finally(() => { refreshing = null; });
     return refreshing;
   }
@@ -148,7 +156,7 @@
       if (e.status === 403) return showState("msg", errorText(e));
       showState("content");
       renderChrome();
-      $("pane").replaceChildren(el("p", { class: "err-note", text: errorText(e) }), el("p", { class: "foot" }, el("button", { type: "button", class: "btn", text: "ลองใหม่", onclick: () => reload() })));
+      $("pane").replaceChildren(el("p", { class: "err-note", text: errorText(e) }), el("p", { class: "foot" }, el("button", { type: "button", class: "btn", text: "ลองอีกครั้ง", onclick: () => reload() })));
     }
   }
 

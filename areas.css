@@ -135,4 +135,9 @@
   .tree-ul .tree-ul { padding-left: 22px; margin-left: 12px; }
 }
 
+@media (max-width: 360px) {
+  .areas .tabs { gap: 0; }
+  .areas .tabs button { padding: 8px 8px; font-size: .875rem; white-space: nowrap; }
+}
+
 @media (prefers-reduced-motion: reduce) { .ico-chev { transition: none; } }

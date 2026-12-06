@@ -3,6 +3,7 @@
   const URL_ = "https://cqdzfsucpivsgznfpjxl.supabase.co";
   const PUBLISHABLE_KEY = "sb_publishable_XkUBjE3M7HUiuDv7YwsbKA_mSu0ToEc";
   const SESSION_KEY = "tokan_session_v1";
+  const OFFLINE = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง";
   const FEATURES = [["items", "ต้องส่ง"], ["access", "จัดการสิทธิ์"], ["maps", "แผนที่"], ["study", "กลุ่มการศึกษา"]];
   const YMD_ONLY = ["maps", "study"];
   const LABEL = { ...Object.fromEntries(FEATURES), signin: "เข้าระบบ" };
@@ -22,13 +23,20 @@
       const cur = load();
       if (cur && s && cur.refresh_token !== s.refresh_token && fresh(cur)) return cur;
       const base = cur && cur.refresh_token ? { ...s, ...cur } : s;
-      let r;
-      try { r = await fetch(`${URL_}/auth/v1/token?grant_type=refresh_token`, { method: "POST", headers: { apikey: PUBLISHABLE_KEY, "content-type": "application/json" }, body: JSON.stringify({ refresh_token: base.refresh_token }) }); } catch (e) { return null; }
-      if (!r.ok) { const again = load(); return again && fresh(again) ? again : null; }
-      const d = await r.json();
-      const next = { ...base, access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at };
-      save(next);
-      return next;
+      let r = null, d = null;
+      try {
+        r = await fetch(`${URL_}/auth/v1/token?grant_type=refresh_token`, { method: "POST", headers: { apikey: PUBLISHABLE_KEY, "content-type": "application/json" }, body: JSON.stringify({ refresh_token: base.refresh_token }) });
+        if (r.ok) d = await r.json();
+      } catch (e) {}
+      if (d && d.access_token) {
+        const next = { ...base, access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at };
+        save(next);
+        return next;
+      }
+      const again = load();
+      if (again && again.refresh_token !== base.refresh_token && fresh(again)) return again;
+      if (r && [400, 401, 403].includes(r.status)) return null;
+      throw new Error(OFFLINE);
     })().finally(() => { refreshing = null; });
     return refreshing;
   }
@@ -61,6 +69,12 @@
     $("login-err").textContent = msg || "";
     $("login-err").hidden = !msg;
     (($("login-name").value ? $("login-code") : $("login-name"))).focus();
+  }
+
+  function deniedView(text, canRetry) {
+    show("denied");
+    $("denied-text").textContent = text;
+    $("denied-retry").hidden = !canRetry;
   }
 
   let isOwner = false, canRights = false;
@@ -188,6 +202,8 @@
 
   async function toggle(p, key, checkboxEl, row) {
     const want = checkboxEl.checked;
+    const question = key === "signin" && !want ? `ถอนสิทธิ์เข้าระบบของ ${p.name}? ลิงก์ถาวรจะถูกยกเลิกและออกจากระบบทุกเครื่องทันที` : key === "access" && want ? `ให้ ${p.name} จัดการสิทธิ์ของคนอื่นได้?` : "";
+    if (question && !confirm(question)) { checkboxEl.checked = !want; return; }
     checkboxEl.disabled = true;
     row.classList.add("saving");
     setStatus("กำลังบันทึก…");
@@ -234,8 +250,8 @@
       for (const d of seen || []) devices.set(d.ref, [...(devices.get(d.ref) || []), d]);
     } catch (e) {
       if (e.status === 401) return start();
-      show("denied");
-      $("denied-text").textContent = e.status === 403 ? "หน้านี้เปิดได้เฉพาะเจ้าของระบบและคนที่ได้รับสิทธิ์จัดการสิทธิ์" : "โหลดรายชื่อไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง";
+      if (e.status !== 403 && people.length) return setStatus("โหลดใหม่ไม่สำเร็จ กำลังแสดงรายการเดิม", true);
+      deniedView(e.status === undefined ? OFFLINE : e.status === 403 ? "หน้านี้เปิดได้เฉพาะเจ้าของระบบและคนที่ได้รับสิทธิ์จัดการสิทธิ์" : "โหลดรายชื่อไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง", e.status !== 403);
       return;
     }
     renderFaOptions();
@@ -333,22 +349,26 @@
     show("loading");
     let s = load();
     if (!s) return showLogin();
-    if (!fresh(s)) { s = await refresh(s); if (!s) { clear(); return showLogin("หมดเวลาเข้าสู่ระบบ กรุณาเข้าใหม่"); } }
+    if (!fresh(s)) {
+      try { s = await refresh(s); } catch (e) { return deniedView(e.message, true); }
+      if (!s) { clear(); return showLogin("หมดเวลาเข้าสู่ระบบ กรุณาเข้าใหม่"); }
+    }
     let me;
     try { me = await rpc("access_my"); } catch (e) {
       if (e.status === 401) { clear(); return showLogin("หมดเวลาเข้าสู่ระบบ กรุณาเข้าใหม่"); }
-      show("denied"); $("denied-text").textContent = "ตรวจสอบสิทธิ์ไม่ได้ ลองรีเฟรชหน้านี้อีกครั้ง"; return;
+      return deniedView(e.status === undefined ? OFFLINE : "ตรวจสอบสิทธิ์ไม่ได้ ลองรีเฟรชหน้านี้อีกครั้ง", e.status !== 403);
     }
     const prof = (load() || {}).profile || {};
     const { leader, manager } = await AdminNav.resolve((fn, body) => fn === "access_my" ? Promise.resolve(me) : rpc(fn, body));
     if (!manager && !leader) {
-      show("denied");
+      deniedView("บัญชีนี้ยังไม่ได้รับสิทธิ์จัดการสิทธิ์ (เปิดได้เฉพาะเจ้าของระบบ คนที่เจ้าของติ๊กให้ และหัวหน้ายุวชนชาย ระดับรวมภาค) · ถ้าเข้าด้วยบัญชีอื่น กด ออกจากระบบ แล้วเข้าใหม่", false);
       $("who").textContent = prof.name || "";
-      $("denied-text").textContent = "บัญชีนี้ยังไม่ได้รับสิทธิ์จัดการสิทธิ์ (เปิดได้เฉพาะเจ้าของระบบ คนที่เจ้าของติ๊กให้ และหัวหน้ายุวชนชาย ระดับรวมภาค) · ถ้าเข้าด้วยบัญชีอื่น กด ออกจากระบบ แล้วเข้าใหม่";
       return;
     }
     isOwner = !!me.owner;
     canRights = manager;
+    people = [];
+    $("rows").replaceChildren();
     resetLinks();
     show("app");
     $("who").textContent = (prof.name || "") + (isOwner ? " · เจ้าของ" : "");
@@ -382,6 +402,7 @@
   $("linkForm").addEventListener("submit", e => { e.preventDefault(); document.querySelector("#paneLinks .scroll").scrollTop = 0; loadLinks(); });
   $("linkSearch").addEventListener("input", e => { if (!e.target.value) loadLinks(); });
   $("reload").addEventListener("click", loadPeople);
+  $("denied-retry").addEventListener("click", start);
   $("devClose").addEventListener("click", () => $("devDlg").close());
   $("q").addEventListener("input", e => { query = e.target.value; renderRowsFromTop(); });
   $("mode").addEventListener("change", e => { mode = e.target.value; renderFilterToggle(); renderRowsFromTop(); });
