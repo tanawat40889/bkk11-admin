@@ -80,12 +80,27 @@
   }
   const errorText = e => e.status === 403 ? "ไม่มีสิทธิ์ใช้กลุ่มการศึกษา" : e.status === 401 ? "หมดเวลาเข้าสู่ระบบ" : e.status === 400 && e.detail ? e.detail : "ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่";
 
+  const THIRD_WEEK_STARTS_ON_DAY = 15;
   const bangkokToday = () => {
-    const [y, m] = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit" }).format(new Date()).split("-");
-    return { year: Number(y), month: Number(m) };
+    const [y, m, d] = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).split("-");
+    return { year: Number(y), month: Number(m), day: Number(d) };
   };
-  const today = bangkokToday();
-  let year = today.year, month = today.month, viewYear = today.year;
+  const checklistPeriod = t => {
+    const total = t.year * 12 + t.month - 1 + (t.day >= THIRD_WEEK_STARTS_ON_DAY ? 1 : 0);
+    return { year: Math.floor(total / 12), month: total % 12 + 1 };
+  };
+  let today = bangkokToday();
+  let year = checklistPeriod(today).year, month = checklistPeriod(today).month, viewYear = today.year;
+  function rollChecklistPeriod() {
+    const before = checklistPeriod(today);
+    today = bangkokToday();
+    const after = checklistPeriod(today);
+    if (before.year === after.year && before.month === after.month) return false;
+    if (year !== before.year || month !== before.month) return false;
+    year = after.year;
+    month = after.month;
+    return true;
+  }
   let tab = "list", filter = "all", board = null, loadedAt = 0, seq = 0;
 
   const compareThai = (a, b) => String(a || "").localeCompare(String(b || ""), "th");
@@ -478,7 +493,9 @@
   $("next").addEventListener("click", () => step(1));
   $("add").addEventListener("click", () => openEdit(null));
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState !== "visible" || !board || Date.now() - loadedAt < 60000 || document.querySelector("dialog[open]")) return;
+    if (document.visibilityState !== "visible" || !board || document.querySelector("dialog[open]")) return;
+    if (rollChecklistPeriod()) return tab === "year" ? reloadYear() : reload();
+    if (Date.now() - loadedAt < 60000) return;
     if (tab !== "year") reload(true);
   });
   reload();
